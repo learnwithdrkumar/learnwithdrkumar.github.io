@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Probability | LiveStat</title>
+<meta name="claude:search" content="An interactive page on probability from an introductory statistics book. Readers see a brief chapter summary, then try the idea in a live simulation. Navy and gold textbook style.">
+<meta name="description" content="Chapter 6 in brief, with a live simulation. Rules, conditional probability, Bayes’ theorem.">
+<meta name="author" content="Dr. Surender Kumar">
+<link rel="canonical" href="https://learnwithdrkumar.github.io/livestat/probability/">
+<meta property="og:title" content="Probability | LiveStat">
+<meta property="og:description" content="Chapter 6 in brief, with a live simulation. Rules, conditional probability, Bayes’ theorem.">
+<meta property="og:image" content="https://learnwithdrkumar.github.io/livestat/assets/cover-art.jpg">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;700&family=Source+Sans+3:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="../site.css">
+</head><body data-root="../" data-page="probability">
+<main>
+<section class="band"><div class="in narrow"><div class="corner"><p>How likely is it, now that you know this?</p><img src="../assets/chapter-probability.png" width="232" height="240" alt="Dr. Kumar holding playing cards"></div>
+<p id="place" style="font-weight:600;margin-bottom:6px"></p><h1 id="name">Probability</h1>
+<p>A detector catches 90% of essays written by AI, and it wrongly flags only 5% of essays written by people. It flags yours. <b>When a machine says “yes”, how likely is it to be right?</b></p>
+<h2 style="margin-top:1.3em">The chapter in brief</h2>
+<ul class="brief">
+<li>A <b>probability</b> is a number from 0 to 1. It can come from counting, from data or from judgement.</li>
+<li><b>Conditional probability</b> asks how likely something is when you already know something else.</li>
+<li>The probability of A given B is not the probability of B given A.</li>
+<li><b>Independent</b> events don’t affect each other. Only then can you simply multiply.</li>
+<li><b>Bayes’ theorem</b> updates a base rate with new evidence. When something is rare, expect many false alarms.</li>
+</ul>
+<p style="margin:0">The full explanation, the worked example and the exercises will be in the book, which is coming soon.</p>
+</div></section>
+
+<section class="band soft" id="simulation"><div class="in narrow">
+<h2>Try it: build your own detector</h2>
+<p>Each dot is one of 1,000 invented essays. You decide how many were written by AI and how good the detector is.</p>
+<p><b>Predict first.</b> With 10% AI essays, how many of the flagged essays were really written by AI?</p>
+<div class="panel">
+<div class="two"><div class="ctl"><label for="b">Essays written by AI <output id="bo"></output></label><input type="range" id="b" min="1" max="60" value="10"></div>
+<div class="ctl"><label for="s">AI essays that are flagged <output id="so"></output></label><input type="range" id="s" min="50" max="100" value="90"></div>
+<div class="ctl"><label for="f">Human essays that are flagged <output id="fo"></output></label><input type="range" id="f" min="0" max="20" value="5"></div></div>
+<p class="lab">1,000 essays</p><svg id="plot" role="img" aria-label="One thousand essays"></svg>
+<div class="key"><span style="--k:var(--red)">AI, flagged</span><span style="--k:var(--bar)">AI, missed</span><span style="--k:var(--gold)">Human, wrongly flagged</span><span style="--k:var(--line)">Human, not flagged</span></div>
+<div class="nums"><div><b id="n1"></b>essays flagged</div><div><b id="n2"></b>of them written by AI</div><div><b id="n3"></b>chance that a flag is right</div></div>
+<p id="msg" aria-live="polite"></p>
+</div>
+<p style="margin:18px 0 0"><b>Teachers:</b> you are welcome to use this simulation in your class, free of charge.</p>
+</div></section>
+<!-- practice -->
+<section class="band" id="practice"><div class="in narrow">
+<h2>Practise with AI and Excel</h2>
+<p>This is the prompt from the book. Copy it into any AI assistant. Then do the same work in Excel and compare the answers. AI can make mistakes, so don’t skip the second step.</p>
+<div class="prompt"><p class="lab" id="pl">LiveStat prompt</p><pre id="prompt" tabindex="0" aria-labelledby="pl">10% of the essays in a class are written by AI. A detector flags 90% of AI essays and 5% of human essays.
+Find the probability that an essay is flagged, and the probability that a flagged essay was written by AI. Repeat with 1% and with 50% instead of 10%. Show a table to three decimal places, with an Excel formula for each answer.</pre>
+<div class="row"><button id="copy">Copy the prompt</button></div><p id="copied" role="status"></p></div>
+
+<h3>Excel practice file</h3>
+<p>Work on the Practice sheet first. Then look at the Answers sheet. </p>
+<div class="row"><a class="btn alt" href="../files/livestat-probability.xlsx" download>Download the Excel file</a></div>
+</div></section>
+<!-- /practice -->
+</main>
+<script src="../chapters.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id),R=Math.random;
+const nrm=()=>Math.sqrt(-2*Math.log(1-R()))*Math.cos(2*Math.PI*R());
+const sum=a=>a.reduce((s,v)=>s+v,0),mean=a=>sum(a)/a.length,sd=a=>{const m=mean(a);return Math.sqrt(sum(a.map(v=>(v-m)**2))/(a.length-1))};
+const num=(v,d=0)=>(Object.is(v,-0)?0:v).toLocaleString('en',{minimumFractionDigits:d,maximumFractionDigits:d}).replace('-','−');
+const say=(id,t)=>{$(id).textContent=t};
+const steps=(a,b,s)=>{const r=[];for(let i=0;a+i*s<=b+1e-9;i++)r.push(+(a+i*s).toFixed(6));return r};
+// Draws one chart. x and y are [low, high]; bars {a,b,h,y0,c,o}; lines {p:[[x,y]],c,w,dash,fill,o}; dots {x,y,c,r,o}; v = upright marker lines {x,t,c,dash}; notes {x,y,t,c,anchor}.
+function plot(id,o){
+ const s=$(id),H=o.H||300,W=s.clientWidth||700,L=o.yt?52:16,T=o.v&&o.v.some(m=>m.t)||o.yl?34:16,B=H-(o.xl?46:26),RR=18,[x0,x1]=o.x,[y0,y1]=o.y;
+ s.style.height=H+'px';s.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ const X=v=>L+(v-x0)/(x1-x0)*(W-L-RR),Y=v=>B-(v-y0)/(y1-y0)*(B-T),cl=v=>Math.max(y0,Math.min(y1,v)),col=c=>`var(--${c||'bar'})`;let g='';
+ (o.yt||[]).forEach(t=>g+=`<line x1="${L}" x2="${W-RR}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--line)"/><text x="${L-8}" y="${Y(t)+5}" text-anchor="end">${(o.yf||(v=>num(v)))(t)}</text>`);
+ if(o.yl)g+=`<text x="4" y="16">${o.yl}</text>`;
+ (o.lines||[]).filter(l=>l.fill).forEach(l=>g+=`<path d="M${l.p.map(([a,b])=>X(a).toFixed(1)+' '+Y(cl(b)).toFixed(1)).join('L')}L${X(l.p.at(-1)[0])} ${Y(y0)}L${X(l.p[0][0])} ${Y(y0)}Z" fill="${col(l.c)}" fill-opacity="${l.o??.25}"/>`);
+ (o.bars||[]).forEach(b=>{if(b.h){const w=X(b.b)-X(b.a),h=Math.abs(Y(y0+(b.y0||0)+b.h)-Y(y0+(b.y0||0)));g+=`<rect x="${X(b.a)+(w>6?1:0)}" y="${Y(y0+(b.y0||0)+b.h)}" width="${Math.max(.6,w-(w>6?2:.3))}" height="${h}" fill="${col(b.c)}" fill-opacity="${b.o??1}"/>`+(b.t?`<text x="${(X(b.a)+X(b.b))/2}" y="${Y(y0+(b.y0||0)+b.h)-6}" text-anchor="middle">${b.t}</text>`:'')}});
+ (o.lines||[]).filter(l=>!l.fill).forEach(l=>g+=`<path d="M${l.p.map(([a,b])=>X(a).toFixed(1)+' '+Y(cl(b)).toFixed(1)).join('L')}" fill="none" stroke="${col(l.c)}" stroke-width="${l.w||2.5}" stroke-linejoin="round" ${l.dash?'stroke-dasharray="6 5"':''}/>`);
+ (o.dots||[]).forEach(d=>g+=`<circle cx="${X(d.x)}" cy="${Y(d.y)}" r="${d.r||5}" fill="${col(d.c)}" fill-opacity="${d.o??1}"/>`);
+ g+=`<line x1="${L}" x2="${W-RR}" y1="${B}" y2="${B}" stroke="var(--ink)" stroke-width="1.5"/>`;
+ (o.xt||[]).forEach(t=>g+=`<text x="${X(Array.isArray(t)?t[0]:t)}" y="${B+19}" text-anchor="middle">${Array.isArray(t)?t[1]:(o.xf||(v=>num(v)))(t)}</text>`);
+ if(o.xl)g+=`<text x="${(L+W-RR)/2}" y="${H-6}" text-anchor="middle">${o.xl}</text>`;
+ (o.v||[]).forEach(m=>{const p=X(m.x),a=p>W-130?'end':p<90?'start':'middle';g+=`<line x1="${p}" x2="${p}" y1="${T-4}" y2="${B}" stroke="${col(m.c||'red')}" stroke-width="2.5" ${m.dash===false?'':'stroke-dasharray="6 4"'}/>`+(m.t?`<text x="${p}" y="${m.ty||T-12}" text-anchor="${a}" style="font-weight:700;fill:${col(m.c||'red')}">${m.t}</text>`:'')});
+ (o.notes||[]).forEach(n=>g+=`<text x="${X(n.x)}" y="${Y(n.y)}" text-anchor="${n.anchor||'middle'}" style="font-weight:600;fill:${col(n.c||'ink')}">${n.t}</text>`);
+ s.innerHTML=g;s.setAttribute('aria-label',o.label||'Chart');
+}
+function render(){
+ const b=+$('b').value,s=+$('s').value,f=+$('f').value,ai=b*10,tp=Math.round(ai*s/100),fp=Math.round((1000-ai)*f/100),fl=tp+fp,ppv=tp/fl;
+ say('bo',b+'%');say('so',s+'%');say('fo',f+'%');say('n1',num(fl));say('n2',num(tp));say('n3',num(ppv*100)+'%');
+ const W=$('plot').clientWidth||700,C=W<500?40:50,Q=1000/C,g=W/C,H=Q*g,r=g*.36;let h='';
+ for(let i=0;i<1000;i++){const c=i<tp?'red':i<ai?'bar':i<ai+fp?'gold':'line';h+=`<circle cx="${(i%C+.5)*g}" cy="${(Math.floor(i/C)+.5)*g}" r="${r}" fill="var(--${c})"/>`}
+ const p=$('plot');p.style.height=H+'px';p.setAttribute('viewBox',`0 0 ${W} ${H}`);p.innerHTML=h;p.setAttribute('aria-label',`${tp} AI essays flagged, ${ai-tp} missed, ${fp} human essays wrongly flagged`);
+ say('msg',`The detector flags ${num(fl)} essays. ${num(tp)} were written by AI and ${num(fp)} by people. `+(f===0?'With no false alarms, every flag is right. No real detector is this good.':ppv<.5?'Most of the flagged writers are innocent, because human essays are so much more common.':ppv<.9?`Out of every 100 flagged writers, about ${num((1-ppv)*100)} are innocent.`:'A flag is now strong evidence, but look at how you got here.'));
+}
+['b','s','f'].forEach(i=>$(i).oninput=render);addEventListener('resize',render);render();
+}
+</script>
+<script src="../site.js"></script>
+</body></html>

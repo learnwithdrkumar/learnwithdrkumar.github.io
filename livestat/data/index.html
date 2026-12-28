@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Data and statistics | LiveStat</title>
+<meta name="claude:search" content="An interactive page on data, populations and samples. Readers see a brief chapter summary, then draw random samples of ten employees in a live simulation. Navy and gold textbook style.">
+<meta name="description" content="Chapter 1 live: a brief summary, and a simulation where you draw random samples of ten employees.">
+<meta name="author" content="Dr. Surender Kumar">
+<link rel="canonical" href="https://learnwithdrkumar.github.io/livestat/data/">
+<meta property="og:title" content="Data and statistics | LiveStat">
+<meta property="og:description" content="Chapter 1 live: a brief summary, and a simulation where you draw random samples of ten employees.">
+<meta property="og:image" content="https://learnwithdrkumar.github.io/livestat/assets/cover-art.jpg">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;700&family=Source+Sans+3:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="../site.css">
+</head><body data-root="../" data-page="data">
+<main>
+<section class="band"><div class="in narrow"><div class="corner"><p>Pick again. Does your answer stay the same?</p><img src="../assets/pose-coin.png" width="228" height="226" alt="Dr. Kumar tossing a coin"></div>
+<p id="place" style="font-weight:600;margin-bottom:6px"></p><h1 id="name">Data and statistics</h1>
+<p>An AI assistant is said to save each employee about 30 minutes a day. A manager can check only ten of 48,200 employees. <b>When you can see only part of the picture, how much can you safely say about the whole?</b></p>
+<h2 style="margin-top:1.3em">The chapter in brief</h2>
+<ul class="brief">
+<li><b>Statistics</b> turns data into decisions when results vary and we can’t be certain.</li>
+<li>A <b>population</b> is everyone or everything we want to know about. A <b>sample</b> is the part we actually examine.</li>
+<li>A <b>parameter</b>, such as the mean μ, describes the population. A <b>statistic</b>, such as the mean x̄, describes the sample.</li>
+<li><b>Descriptive statistics</b> summarises the data we have. <b>Inferential statistics</b> uses a sample to say something about the population, so it can be wrong.</li>
+<li>The <b>type of data</b> decides which summaries make sense. An average suits time saved, but not employee IDs.</li>
+</ul>
+<p style="margin:0">The full explanation, the worked example and the exercises will be in the book, which is coming soon.</p>
+</div></section>
+
+<section class="band soft" id="simulation"><div class="in narrow">
+<h2>Try it: be the manager</h2>
+<p>This is an invented company with 48,200 employees who use an AI assistant. You can’t see the mean time they save, μ. Pick ten employees at random and use their mean, x̄, to guess it. Then pick ten more.</p>
+<p><b>Predict first.</b> Will two samples of ten give the same mean?</p>
+<div class="panel">
+<div class="row"><button id="one">Pick ten employees</button><button id="many">Pick ten, 100 times</button><button class="alt" id="rev">Reveal μ</button><button class="alt" id="clr">Start again</button></div>
+<p class="lab">Minutes saved per day by your latest ten employees</p><div class="chips" id="chips"></div>
+<p class="lab">The mean of every sample so far</p><svg id="plot" role="img" aria-label="Chart of sample means"></svg>
+<div class="nums"><div><b id="nLast">–</b>latest mean, x̄</div><div><b id="nCount">0</b>samples taken</div><div><b id="nRange">–</b>lowest to highest mean</div></div>
+<p id="msg" aria-live="polite"></p></div>
+<p style="margin:18px 0 0"><b>Teachers:</b> you are welcome to use this simulation in your class, free of charge.</p>
+</div></section>
+<!-- practice -->
+<section class="band" id="practice"><div class="in narrow">
+<h2>Practise with AI and Excel</h2>
+<p>This is the prompt from the book. Copy it into any AI assistant. Then do the same work in Excel and compare the answers. AI can make mistakes, so don’t skip the second step.</p>
+<div class="prompt"><p class="lab" id="pl">LiveStat prompt</p><pre id="prompt" tabindex="0" aria-labelledby="pl">Minutes saved: 38, 24, 31, 15, 42, 22, 35, 8, 30, 25.
+The employees’ departments: Sales, Finance, Sales, HR, IT, Finance, Sales, HR, IT, Sales.
+Find the mean, the number of people in Sales, and the share who saved less than 20 minutes. Show a table, with Excel formulas for departments in B2:B11 and minutes in D2:D11.</pre>
+<div class="row"><button id="copy">Copy the prompt</button></div><p id="copied" role="status"></p></div>
+
+<h3>Excel practice file</h3>
+<p>Work on the Practice sheet first. Then look at the Answers sheet. </p>
+<div class="row"><a class="btn alt" href="../files/livestat-data.xlsx" download>Download the Excel file</a></div>
+</div></section>
+<!-- /practice -->
+</main>
+<script src="../chapters.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+// Invented population: minutes saved per day by 48,200 employees, right-skewed whole numbers, mean 30 and standard deviation about 12.
+const N=48200,pop=new Uint16Array(N);
+{let s=20261;const u=()=>{s=(s*48271)%2147483647;return s/2147483647};
+ const v=Math.log(1.16),sd=Math.sqrt(v),m=Math.log(30)-v/2;let sum=0;
+ for(let i=0;i<N;i++){const z=Math.sqrt(-2*Math.log(u()))*Math.cos(2*Math.PI*u());sum+=pop[i]=Math.max(8,Math.round(Math.exp(m+sd*z)))}
+ // Nudge single values by one minute until the mean is exactly 30.
+ for(let i=0,d=30*N-sum;d!==0;i=(i+1)%N){if(d>0){pop[i]++;d--}else if(pop[i]>8){pop[i]--;d++}}}
+const MU=30;let means=[],last=[],shown=false;
+function draw(){const set=new Set();while(set.size<10)set.add(Math.floor(Math.random()*N));last=[...set].map(i=>pop[i]);means.push(last.reduce((a,b)=>a+b)/10)}
+function render(){
+ $('chips').innerHTML=Array.from({length:10},(_,i)=>`<span>${last[i]??''}</span>`).join('');
+ const k=means.length,f=x=>x.toFixed(1);
+ $('nLast').textContent=k?f(means[k-1]):'–';$('nCount').textContent=k.toLocaleString('en');
+ $('nRange').textContent=k?f(means.reduce((a,b)=>Math.min(a,b)))+' to '+f(means.reduce((a,b)=>Math.max(a,b))):'–';
+ const W=$('plot').clientWidth||700,H=270,B=H-44,T=26,lo=15,hi=50,x=v=>14+(v-lo)/(hi-lo)*(W-28),bins=Array(hi-lo).fill(0);
+ means.forEach(v=>bins[Math.max(0,Math.min(hi-lo-1,Math.floor(v-lo+1e-9)))]++);
+ const top=Math.max(8,...bins),w=(W-28)/(hi-lo);let g='';
+ bins.forEach((c,i)=>{if(c){const h=c/top*(B-T);g+=`<rect x="${x(lo+i)+1}" y="${B-h}" width="${w-2}" height="${h}" rx="2" fill="var(--bar)"/>`}});
+ g+=`<line x1="14" x2="${W-14}" y1="${B}" y2="${B}" stroke="var(--ink)" stroke-width="1.5"/>`;
+ for(let t=lo;t<=hi;t+=5)g+=`<text x="${x(t)}" y="${B+18}" text-anchor="middle">${t}</text>`;
+ g+=`<text x="${W/2}" y="${H-6}" text-anchor="middle">Sample mean (minutes)</text>`;
+ if(shown)g+=`<line x1="${x(MU)}" x2="${x(MU)}" y1="${T-6}" y2="${B}" stroke="var(--red)" stroke-width="2.5" stroke-dasharray="6 4"/><text x="${x(MU)+8}" y="${T-8}" style="font-weight:700;fill:var(--red)">μ = 30</text>`;
+ $('plot').setAttribute('viewBox',`0 0 ${W} ${H}`);$('plot').innerHTML=g;
+ $('plot').setAttribute('aria-label',k?`Chart of ${k} sample means, from ${$('nRange').textContent} minutes`:'Chart of sample means, empty until you pick ten employees');
+ $('rev').disabled=shown;$('rev').style.opacity=shown?.5:1;
+ const low=means.filter(v=>v<=27+1e-9).length;
+ $('msg').textContent=!k?(shown?'In this company μ is exactly 30 minutes. Now pick some samples and see how close they get.':'Before you start: will two samples of ten give the same mean?')
+ :!shown?(k<2?'That mean is a statistic. Pick ten more and see whether it stays the same.':'The statistic keeps changing. The parameter μ doesn’t. Where do you think μ is? Decide, then reveal it.')
+ :k<100?'In this company μ is exactly 30 minutes, so the claim is true. Your samples still miss it by different amounts. Take 100 samples to see the pattern.'
+ :`In this company μ is exactly 30 minutes, so the claim is true. Even so, ${low.toLocaleString('en')} of your ${k.toLocaleString('en')} samples (${Math.round(low/k*100)}%) had a mean of 27 minutes or less, by chance alone. This doesn’t prove the claim is true in the manager’s company.`;
+}
+$('one').onclick=()=>{draw();render()};$('many').onclick=()=>{for(let i=0;i<100;i++)draw();render()};
+$('rev').onclick=()=>{shown=true;render()};$('clr').onclick=()=>{means=[];last=[];shown=false;render()};
+addEventListener('resize',render);render();
+}
+</script>
+<script src="../site.js"></script>
+</body></html>

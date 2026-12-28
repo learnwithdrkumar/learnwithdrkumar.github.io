@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Estimating | LiveStat</title>
+<meta name="claude:search" content="An interactive page on estimating from an introductory statistics book. Readers see a brief chapter summary, then try the idea in a live simulation. Navy and gold textbook style.">
+<meta name="description" content="Chapter 10 in brief, with a live simulation. Confidence intervals, sample size.">
+<meta name="author" content="Dr. Surender Kumar">
+<link rel="canonical" href="https://learnwithdrkumar.github.io/livestat/estimating/">
+<meta property="og:title" content="Estimating | LiveStat">
+<meta property="og:description" content="Chapter 10 in brief, with a live simulation. Confidence intervals, sample size.">
+<meta property="og:image" content="https://learnwithdrkumar.github.io/livestat/assets/cover-art.jpg">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;700&family=Source+Sans+3:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="../site.css">
+</head><body data-root="../" data-page="estimating">
+<main>
+<section class="band"><div class="in narrow"><div class="corner"><p>Say how close you are, not only where you are.</p><img src="../assets/chapter-estimating.png" width="228" height="235" alt="Dr. Kumar showing a size with both hands"></div>
+<p id="place" style="font-weight:600;margin-bottom:6px"></p><h1 id="name">Estimating</h1>
+<p>In 1942, a few broken tanks told economists that Germany was building about 327 tanks a month. Spies said 1,550. The truth was 342. <b>A sample can never give you the exact truth. So how can you say honestly how close you are?</b></p>
+<h2 style="margin-top:1.3em">The chapter in brief</h2>
+<ul class="brief">
+<li>A <b>point estimate</b> is one number. An <b>interval estimate</b> is more honest, because it shows its own uncertainty.</li>
+<li>A <b>confidence interval</b> is the estimate, plus or minus a multiplier times the standard error.</li>
+<li>When you don’t know σ, use the <b>t distribution</b>, which is a little wider than the normal curve.</li>
+<li><b>95% confident</b> means that the method catches the truth for 95% of all samples.</li>
+<li>To halve the margin of error, take <b>four times</b> as many observations.</li>
+</ul>
+<p style="margin:0">The full explanation, the worked example and the exercises will be in the book, which is coming soon.</p>
+</div></section>
+
+<section class="band soft" id="simulation"><div class="in narrow">
+<h2>Try it: throw a hundred rings</h2>
+<p>In this invented app, the average user spends exactly 30 minutes a day. Each line is a confidence interval from one random sample. A red line has missed the truth.</p>
+<p><b>Predict first.</b> If you take 100 samples at 95% confidence, how many intervals will miss?</p>
+<div class="panel">
+<div class="two"><div class="ctl"><label for="c">Confidence level</label><select id="c"><option>80</option><option>90</option><option selected>95</option><option>99</option></select></div>
+<div class="ctl"><label for="n">Users in each sample</label><select id="n"><option>5</option><option selected>16</option><option>64</option><option>256</option></select></div></div>
+<div class="row"><button id="one">Take one sample</button><button id="many">Take 100 samples</button><button class="alt" id="clr">Start again</button></div>
+<p class="lab">Your latest 100 intervals</p><svg id="plot" role="img" aria-label="Confidence intervals"></svg>
+<div class="nums"><div><b id="n1">0</b>intervals so far</div><div><b id="n2">–</b>caught the truth</div><div><b id="n3">–</b>average margin of error</div></div>
+<p id="msg" aria-live="polite"></p>
+</div>
+<p style="margin:18px 0 0"><b>Teachers:</b> you are welcome to use this simulation in your class, free of charge.</p>
+</div></section>
+<!-- practice -->
+<section class="band" id="practice"><div class="in narrow">
+<h2>Practise with AI and Excel</h2>
+<p>This is the prompt from the book. Copy it into any AI assistant. Then do the same work in Excel and compare the answers. AI can make mistakes, so don’t skip the second step.</p>
+<div class="prompt"><p class="lab" id="pl">LiveStat prompt</p><pre id="prompt" tabindex="0" aria-labelledby="pl">Minutes per day in an app, for 16 users: 22, 35, 18, 41, 27, 30, 15, 38, 25, 29, 33, 20, 26, 44, 31, 24.
+Find the mean, the sample standard deviation (n − 1), and the t multiplier, margin of error and confidence interval for the mean at 95% and at 99%. Show a table to two decimal places, with the Excel formulas for data in A1:A16.</pre>
+<div class="row"><button id="copy">Copy the prompt</button></div><p id="copied" role="status"></p></div>
+
+<h3>Excel practice file</h3>
+<p>Work on the Practice sheet first. Then look at the Answers sheet. </p>
+<div class="row"><a class="btn alt" href="../files/livestat-estimating.xlsx" download>Download the Excel file</a></div>
+</div></section>
+<!-- /practice -->
+</main>
+<script src="../chapters.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id),R=Math.random;
+const nrm=()=>Math.sqrt(-2*Math.log(1-R()))*Math.cos(2*Math.PI*R());
+const sum=a=>a.reduce((s,v)=>s+v,0),mean=a=>sum(a)/a.length,sd=a=>{const m=mean(a);return Math.sqrt(sum(a.map(v=>(v-m)**2))/(a.length-1))};
+const num=(v,d=0)=>(Object.is(v,-0)?0:v).toLocaleString('en',{minimumFractionDigits:d,maximumFractionDigits:d}).replace('-','−');
+const say=(id,t)=>{$(id).textContent=t};
+const steps=(a,b,s)=>{const r=[];for(let i=0;a+i*s<=b+1e-9;i++)r.push(+(a+i*s).toFixed(6));return r};
+// Draws one chart. x and y are [low, high]; bars {a,b,h,y0,c,o}; lines {p:[[x,y]],c,w,dash,fill,o}; dots {x,y,c,r,o}; v = upright marker lines {x,t,c,dash}; notes {x,y,t,c,anchor}.
+function plot(id,o){
+ const s=$(id),H=o.H||300,W=s.clientWidth||700,L=o.yt?52:16,T=o.v&&o.v.some(m=>m.t)||o.yl?34:16,B=H-(o.xl?46:26),RR=18,[x0,x1]=o.x,[y0,y1]=o.y;
+ s.style.height=H+'px';s.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ const X=v=>L+(v-x0)/(x1-x0)*(W-L-RR),Y=v=>B-(v-y0)/(y1-y0)*(B-T),cl=v=>Math.max(y0,Math.min(y1,v)),col=c=>`var(--${c||'bar'})`;let g='';
+ (o.yt||[]).forEach(t=>g+=`<line x1="${L}" x2="${W-RR}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--line)"/><text x="${L-8}" y="${Y(t)+5}" text-anchor="end">${(o.yf||(v=>num(v)))(t)}</text>`);
+ if(o.yl)g+=`<text x="4" y="16">${o.yl}</text>`;
+ (o.lines||[]).filter(l=>l.fill).forEach(l=>g+=`<path d="M${l.p.map(([a,b])=>X(a).toFixed(1)+' '+Y(cl(b)).toFixed(1)).join('L')}L${X(l.p.at(-1)[0])} ${Y(y0)}L${X(l.p[0][0])} ${Y(y0)}Z" fill="${col(l.c)}" fill-opacity="${l.o??.25}"/>`);
+ (o.bars||[]).forEach(b=>{if(b.h){const w=X(b.b)-X(b.a),h=Math.abs(Y(y0+(b.y0||0)+b.h)-Y(y0+(b.y0||0)));g+=`<rect x="${X(b.a)+(w>6?1:0)}" y="${Y(y0+(b.y0||0)+b.h)}" width="${Math.max(.6,w-(w>6?2:.3))}" height="${h}" fill="${col(b.c)}" fill-opacity="${b.o??1}"/>`+(b.t?`<text x="${(X(b.a)+X(b.b))/2}" y="${Y(y0+(b.y0||0)+b.h)-6}" text-anchor="middle">${b.t}</text>`:'')}});
+ (o.lines||[]).filter(l=>!l.fill).forEach(l=>g+=`<path d="M${l.p.map(([a,b])=>X(a).toFixed(1)+' '+Y(cl(b)).toFixed(1)).join('L')}" fill="none" stroke="${col(l.c)}" stroke-width="${l.w||2.5}" stroke-linejoin="round" ${l.dash?'stroke-dasharray="6 5"':''}/>`);
+ (o.dots||[]).forEach(d=>g+=`<circle cx="${X(d.x)}" cy="${Y(d.y)}" r="${d.r||5}" fill="${col(d.c)}" fill-opacity="${d.o??1}"/>`);
+ g+=`<line x1="${L}" x2="${W-RR}" y1="${B}" y2="${B}" stroke="var(--ink)" stroke-width="1.5"/>`;
+ (o.xt||[]).forEach(t=>g+=`<text x="${X(Array.isArray(t)?t[0]:t)}" y="${B+19}" text-anchor="middle">${Array.isArray(t)?t[1]:(o.xf||(v=>num(v)))(t)}</text>`);
+ if(o.xl)g+=`<text x="${(L+W-RR)/2}" y="${H-6}" text-anchor="middle">${o.xl}</text>`;
+ (o.v||[]).forEach(m=>{const p=X(m.x),a=p>W-130?'end':p<90?'start':'middle';g+=`<line x1="${p}" x2="${p}" y1="${T-4}" y2="${B}" stroke="${col(m.c||'red')}" stroke-width="2.5" ${m.dash===false?'':'stroke-dasharray="6 4"'}/>`+(m.t?`<text x="${p}" y="${m.ty||T-12}" text-anchor="${a}" style="font-weight:700;fill:${col(m.c||'red')}">${m.t}</text>`:'')});
+ (o.notes||[]).forEach(n=>g+=`<text x="${X(n.x)}" y="${Y(n.y)}" text-anchor="${n.anchor||'middle'}" style="font-weight:600;fill:${col(n.c||'ink')}">${n.t}</text>`);
+ s.innerHTML=g;s.setAttribute('aria-label',o.label||'Chart');
+}
+const TS={80:{5:1.533,16:1.341,64:1.295,256:1.285},90:{5:2.132,16:1.753,64:1.669,256:1.651},95:{5:2.776,16:2.131,64:1.998,256:1.969},99:{5:4.604,16:2.947,64:2.656,256:2.595}};
+let a=[],tot=0,hit=0,sm=0;
+function take(k){const c=+$('c').value,n=+$('n').value;for(let i=0;i<k;i++){const x=Array.from({length:n},()=>30+9*nrm()),m=mean(x),e=TS[c][n]*sd(x)/Math.sqrt(n),ok=Math.abs(m-30)<=e;a.push({m,e,ok});tot++;hit+=ok;sm+=e}a=a.slice(-100);render()}
+function render(){
+ const c=+$('c').value,n=+$('n').value;
+ plot('plot',{H:440,x:[10,50],y:[0,101],xt:steps(10,50,10),xl:'Minutes per day',lines:a.map((d,i)=>({p:[[Math.max(10,d.m-d.e),100-i],[Math.min(50,d.m+d.e),100-i]],c:d.ok?'bar':'red',w:d.ok?1.6:3})),dots:a.map((d,i)=>({x:Math.max(10,Math.min(50,d.m)),y:100-i,r:2,c:d.ok?'bar':'red'})),v:[{x:30,t:'the truth, 30',c:'good'}],label:`${a.length} confidence intervals, ${a.filter(d=>!d.ok).length} miss`});
+ say('n1',num(tot));say('n2',tot?num(hit/tot*100,1)+'%':'–');say('n3',tot?'± '+num(sm/tot,1)+' min':'–');
+ const miss=a.filter(d=>!d.ok).length;
+ say('msg',!tot?'Take one sample first. In real life you would see only that one line, and not the green line.':tot<100?`${a.at(-1).ok?'Your latest interval caught the truth.':'Your latest interval missed the truth. Nobody made a mistake. It was an unlucky sample.'}`
+ :`${miss} of these 100 intervals missed. In the long run, a ${c}% method misses ${100-c} in 100. ${n>=64?'The lines are short because the samples are large, but the share of misses is still about the same.':'Now change one setting, and watch the width and the misses.'}`);
+}
+const reset=()=>{a=[];tot=hit=sm=0;render()};
+$('one').onclick=()=>take(1);$('many').onclick=()=>take(100);$('clr').onclick=reset;$('c').onchange=reset;$('n').onchange=reset;addEventListener('resize',render);render();
+}
+</script>
+<script src="../site.js"></script>
+</body></html>

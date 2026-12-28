@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Comparing many groups | LiveStat</title>
+<meta name="claude:search" content="An interactive page on comparing many groups from an introductory statistics book. Readers see a brief chapter summary, then try the idea in a live simulation. Navy and gold textbook style.">
+<meta name="description" content="Chapter 14 in brief, with a live simulation. Analysis of variance, designed experiments.">
+<meta name="author" content="Dr. Surender Kumar">
+<link rel="canonical" href="https://learnwithdrkumar.github.io/livestat/many-groups/">
+<meta property="og:title" content="Comparing many groups | LiveStat">
+<meta property="og:description" content="Chapter 14 in brief, with a live simulation. Analysis of variance, designed experiments.">
+<meta property="og:image" content="https://learnwithdrkumar.github.io/livestat/assets/cover-art.jpg">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;700&family=Source+Sans+3:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="../site.css">
+</head><body data-root="../" data-page="many-groups">
+<main>
+<section class="band"><div class="in narrow"><div class="corner"><p>Test many groups at once, not one pair at a time.</p><img src="../assets/chapter-many-groups.png" width="234" height="234" alt="Dr. Kumar showing two heights"></div>
+<p id="place" style="font-weight:600;margin-bottom:6px"></p><h1 id="name">Comparing many groups</h1>
+<p>In 2021, researchers tested 54 ways to get people back to the gym, on 61,293 members. With 54 groups, there are 1,431 pairs to compare, and luck will make many of them look like winners. <b>How can you compare many groups at once without being fooled by luck?</b></p>
+<h2 style="margin-top:1.3em">The chapter in brief</h2>
+<ul class="brief">
+<li>Many separate tests give <b>many chances for a false alarm</b>.</li>
+<li><b>ANOVA</b> compares the spread between the groups with the noise inside them, in one ratio called <b>F</b>.</li>
+<li>A large F says that at least one group is different. <b>Tukey’s HSD</b> shows which ones.</li>
+<li><b>Blocks</b> remove differences that you already know about, and make small effects visible.</li>
+<li>An <b>interaction</b> means that the effect of one thing depends on another.</li>
+</ul>
+<p style="margin:0">The full explanation, the worked example and the exercises will be in the book, which is coming soon.</p>
+</div></section>
+
+<section class="band soft" id="simulation"><div class="in narrow">
+<h2>Try it: signal against noise</h2>
+<p>Four training methods, with six people in each group. You decide how different the methods really are, and how much people differ inside a group. All the data are invented.</p>
+<p><b>Predict first.</b> If the four methods are truly equal, how often will six separate t tests find at least one “winner”?</p>
+<div class="panel">
+<div class="ctl"><label for="d">True step from each method to the next <b id="do">0 points</b></label><input type="range" id="d" min="0" max="8" step="1" value="0"></div>
+<div class="ctl"><label for="s">Noise inside the groups (standard deviation)</label><select id="s"><option value="3">3 points</option><option value="6" selected>6 points</option><option value="12">12 points</option></select></div>
+<div class="row"><button id="one">Run one experiment</button><button id="many">Run 1,000 experiments</button><button class="alt" id="clr">Start again</button></div>
+<p class="lab">Your latest experiment. The red lines are the group means.</p><svg id="plot" role="img" aria-label="Scores in four groups"></svg>
+<div class="nums"><div><b id="n1">–</b>F for this experiment (limit 3.10)</div><div><b id="n2">–</b>ANOVA finds a difference</div><div><b id="n3">–</b>six t tests find at least one</div></div>
+<p id="msg" aria-live="polite"></p>
+</div>
+<p style="margin:18px 0 0"><b>Teachers:</b> you are welcome to use this simulation in your class, free of charge.</p>
+</div></section>
+<!-- practice -->
+<section class="band" id="practice"><div class="in narrow">
+<h2>Practise with AI and Excel</h2>
+<p>This is the prompt from the book. Copy it into any AI assistant. Then do the same work in Excel and compare the answers. AI can make mistakes, so don’t skip the second step.</p>
+<div class="prompt"><p class="lab" id="pl">LiveStat prompt</p><pre id="prompt" tabindex="0" aria-labelledby="pl">Test scores. Reading: 60, 55, 67, 64, 58, 68. Video: 62, 70, 58, 66, 73, 61. Classroom: 71, 65, 78, 74, 69, 75. AI tutor: 80, 74, 85, 77, 72, 86.
+Do a one-way ANOVA. Show the full table with the sums of squares, degrees of freedom, mean squares, F and p. Add the critical F at 5%, and the Excel formula for p.</pre>
+<div class="row"><button id="copy">Copy the prompt</button></div><p id="copied" role="status"></p></div>
+
+<h3>Excel practice file</h3>
+<p>Work on the Practice sheet first. Then look at the Answers sheet. </p>
+<div class="row"><a class="btn alt" href="../files/livestat-many-groups.xlsx" download>Download the Excel file</a></div>
+</div></section>
+<!-- /practice -->
+</main>
+<script src="../chapters.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id),R=Math.random;
+const nrm=()=>Math.sqrt(-2*Math.log(1-R()))*Math.cos(2*Math.PI*R());
+const sum=a=>a.reduce((s,v)=>s+v,0),mean=a=>sum(a)/a.length,sd=a=>{const m=mean(a);return Math.sqrt(sum(a.map(v=>(v-m)**2))/(a.length-1))};
+const num=(v,d=0)=>(Object.is(v,-0)?0:v).toLocaleString('en',{minimumFractionDigits:d,maximumFractionDigits:d}).replace('-','−');
+const say=(id,t)=>{$(id).textContent=t};
+const steps=(a,b,s)=>{const r=[];for(let i=0;a+i*s<=b+1e-9;i++)r.push(+(a+i*s).toFixed(6));return r};
+// Draws one chart. x and y are [low, high]; bars {a,b,h,y0,c,o}; lines {p:[[x,y]],c,w,dash,fill,o}; dots {x,y,c,r,o}; v = upright marker lines {x,t,c,dash}; notes {x,y,t,c,anchor}.
+function plot(id,o){
+ const s=$(id),H=o.H||300,W=s.clientWidth||700,L=o.yt?52:16,T=o.v&&o.v.some(m=>m.t)||o.yl?34:16,B=H-(o.xl?46:26),RR=18,[x0,x1]=o.x,[y0,y1]=o.y;
+ s.style.height=H+'px';s.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ const X=v=>L+(v-x0)/(x1-x0)*(W-L-RR),Y=v=>B-(v-y0)/(y1-y0)*(B-T),cl=v=>Math.max(y0,Math.min(y1,v)),col=c=>`var(--${c||'bar'})`;let g='';
+ (o.yt||[]).forEach(t=>g+=`<line x1="${L}" x2="${W-RR}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--line)"/><text x="${L-8}" y="${Y(t)+5}" text-anchor="end">${(o.yf||(v=>num(v)))(t)}</text>`);
+ if(o.yl)g+=`<text x="4" y="16">${o.yl}</text>`;
+ (o.lines||[]).filter(l=>l.fill).forEach(l=>g+=`<path d="M${l.p.map(([a,b])=>X(a).toFixed(1)+' '+Y(cl(b)).toFixed(1)).join('L')}L${X(l.p.at(-1)[0])} ${Y(y0)}L${X(l.p[0][0])} ${Y(y0)}Z" fill="${col(l.c)}" fill-opacity="${l.o??.25}"/>`);
+ (o.bars||[]).forEach(b=>{if(b.h){const w=X(b.b)-X(b.a),h=Math.abs(Y(y0+(b.y0||0)+b.h)-Y(y0+(b.y0||0)));g+=`<rect x="${X(b.a)+(w>6?1:0)}" y="${Y(y0+(b.y0||0)+b.h)}" width="${Math.max(.6,w-(w>6?2:.3))}" height="${h}" fill="${col(b.c)}" fill-opacity="${b.o??1}"/>`+(b.t?`<text x="${(X(b.a)+X(b.b))/2}" y="${Y(y0+(b.y0||0)+b.h)-6}" text-anchor="middle">${b.t}</text>`:'')}});
+ (o.lines||[]).filter(l=>!l.fill).forEach(l=>g+=`<path d="M${l.p.map(([a,b])=>X(a).toFixed(1)+' '+Y(cl(b)).toFixed(1)).join('L')}" fill="none" stroke="${col(l.c)}" stroke-width="${l.w||2.5}" stroke-linejoin="round" ${l.dash?'stroke-dasharray="6 5"':''}/>`);
+ (o.dots||[]).forEach(d=>g+=`<circle cx="${X(d.x)}" cy="${Y(d.y)}" r="${d.r||5}" fill="${col(d.c)}" fill-opacity="${d.o??1}"/>`);
+ g+=`<line x1="${L}" x2="${W-RR}" y1="${B}" y2="${B}" stroke="var(--ink)" stroke-width="1.5"/>`;
+ (o.xt||[]).forEach(t=>g+=`<text x="${X(Array.isArray(t)?t[0]:t)}" y="${B+19}" text-anchor="middle">${Array.isArray(t)?t[1]:(o.xf||(v=>num(v)))(t)}</text>`);
+ if(o.xl)g+=`<text x="${(L+W-RR)/2}" y="${H-6}" text-anchor="middle">${o.xl}</text>`;
+ (o.v||[]).forEach(m=>{const p=X(m.x),a=p>W-130?'end':p<90?'start':'middle';g+=`<line x1="${p}" x2="${p}" y1="${T-4}" y2="${B}" stroke="${col(m.c||'red')}" stroke-width="2.5" ${m.dash===false?'':'stroke-dasharray="6 4"'}/>`+(m.t?`<text x="${p}" y="${m.ty||T-12}" text-anchor="${a}" style="font-weight:700;fill:${col(m.c||'red')}">${m.t}</text>`:'')});
+ (o.notes||[]).forEach(n=>g+=`<text x="${X(n.x)}" y="${Y(n.y)}" text-anchor="${n.anchor||'middle'}" style="font-weight:600;fill:${col(n.c||'ink')}">${n.t}</text>`);
+ s.innerHTML=g;s.setAttribute('aria-label',o.label||'Chart');
+}
+const NM=['Reading','Video','Classroom','AI tutor'];let last=null,k=0,fa=0,ta=0;
+function run(){
+ const d=+$('d').value,s=+$('s').value,g=NM.map((_,i)=>Array.from({length:6},()=>70+(i-1.5)*d+s*nrm())),m=g.map(mean),gm=mean(m),ss=g.map((x,i)=>sum(x.map(v=>(v-m[i])**2)));
+ const F=(6*sum(m.map(v=>(v-gm)**2))/3)/(sum(ss)/20);let t=false;
+ for(let i=0;i<4;i++)for(let j=0;j<i;j++)if(Math.abs(m[i]-m[j])/Math.sqrt((ss[i]+ss[j])/10/3)>2.2281)t=true;
+ last={g,m,F,t};k++;fa+=F>3.0984;ta+=t;
+}
+function render(){
+ const d=+$('d').value;say('do',d+(d===1?' point':' points'));
+ plot('plot',{H:300,x:[-.5,3.5],y:[25,115],xt:[0,1,2,3],xf:v=>innerWidth<600?['Read','Video','Class','AI'][v]:NM[v],yt:[40,60,80,100],dots:last?last.g.flatMap((x,i)=>x.map((v,j)=>({x:i+(j-2.5)*.05,y:v,r:5}))):[],lines:last?last.m.map((v,i)=>({p:[[i-.3,v],[i+.3,v]],c:'red',w:4})):[],label:last?'Group means '+last.m.map(v=>num(v,1)).join(', '):'No experiment yet'});
+ say('n1',last?num(last.F,2):'–');say('n2',k>1?num(fa/k*100,1)+'%':'–');say('n3',k>1?num(ta/k*100,1)+'%':'–');
+ say('msg',!k?'Run one experiment first. Will the four means be equal?':k<1000?`F is ${num(last.F,2)}. ${last.F>3.0984?(d?'ANOVA sees that the methods differ.':'This is a false alarm. The methods are really equal.'):(d?'The methods really differ, but the noise hides it.':'The means are not equal, but ANOVA says that noise can explain this.')}`
+ :d?`The methods really differ. ANOVA noticed it in ${num(fa/k*100,1)}% of the experiments. ${fa/k<.8?'Less noise or larger groups would help.':'The signal is strong compared with the noise.'}`
+ :`The methods are equal. One ANOVA was fooled ${num(fa/k*100,1)}% of the time. Six t tests were fooled ${num(ta/k*100,1)}% of the time.`);
+}
+const draw=n=>{for(let i=0;i<n;i++)run();render()},reset=()=>{last=null;k=fa=ta=0;render()};
+$('one').onclick=()=>draw(1);$('many').onclick=()=>draw(1000);$('clr').onclick=reset;$('d').oninput=reset;$('s').onchange=reset;addEventListener('resize',render);render();
+}
+</script>
+<script src="../site.js"></script>
+</body></html>

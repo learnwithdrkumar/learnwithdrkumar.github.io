@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Counting chances | LiveStat</title>
+<meta name="claude:search" content="An interactive page on counting chances from an introductory statistics book. Readers see a brief chapter summary, then try the idea in a live simulation. Navy and gold textbook style.">
+<meta name="description" content="Chapter 7 in brief, with a live simulation. Discrete distributions: binomial, Poisson, hypergeometric.">
+<meta name="author" content="Dr. Surender Kumar">
+<link rel="canonical" href="https://learnwithdrkumar.github.io/livestat/counts/">
+<meta property="og:title" content="Counting chances | LiveStat">
+<meta property="og:description" content="Chapter 7 in brief, with a live simulation. Discrete distributions: binomial, Poisson, hypergeometric.">
+<meta property="og:image" content="https://learnwithdrkumar.github.io/livestat/assets/cover-art.jpg">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;700&family=Source+Sans+3:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="../site.css">
+</head><body data-root="../" data-page="counts">
+<main>
+<section class="band"><div class="in narrow"><div class="corner"><p>Chance makes clusters all by itself.</p><img src="../assets/chapter-counts.png" width="232" height="240" alt="Dr. Kumar holding dice"></div>
+<p id="place" style="font-weight:600;margin-bottom:6px"></p><h1 id="name">Counting chances</h1>
+<p>In 1944, flying bombs hit some streets of London again and again and missed others completely. Many people believed that the bombs were aimed. <b>How uneven is chance, when nothing special is going on?</b></p>
+<h2 style="margin-top:1.3em">The chapter in brief</h2>
+<ul class="brief">
+<li>A <b>probability distribution</b> lists the possible values of a random count and their probabilities.</li>
+<li>The <b>expected value</b> is the long-run average, not a promise about tomorrow.</li>
+<li>The <b>binomial</b> distribution counts successes in a fixed number of independent trials.</li>
+<li>The <b>Poisson</b> distribution counts events in a period of time or an area.</li>
+<li><b>Chance produces clusters.</b> Compare what you see with what chance alone would do.</li>
+</ul>
+<p style="margin:0">The full explanation, the worked example and the exercises will be in the book, which is coming soon.</p>
+</div></section>
+
+<section class="band soft" id="simulation"><div class="in narrow">
+<h2>Try it: make your own clusters</h2>
+<p>This map has 576 squares, like the map of south London that was studied after the war. The computer drops each point completely at random. Nobody is aiming.</p>
+<p><b>Predict first.</b> If 537 points fall on 576 squares, how many squares will stay empty?</p>
+<div class="panel">
+<div class="row"><button id="go">Drop 537 points</button><button class="alt" id="many">Do it 100 times</button></div>
+<p class="lab">The latest map. Darker squares were hit more often.</p><svg id="map" role="img" aria-label="Map of 576 squares"></svg>
+<p class="lab">How many squares were hit this many times?</p>
+<div class="scroll" tabindex="0"><table><thead><tr><th>Hits on a square</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5+</th></tr></thead><tbody id="tb"></tbody></table></div>
+<div class="nums"><div><b id="n1">–</b>empty squares</div><div><b id="n2">–</b>most hits on one square</div><div><b id="n3">0</b>maps made</div></div>
+<p id="msg" aria-live="polite"></p>
+</div>
+<p style="margin:18px 0 0"><b>Teachers:</b> you are welcome to use this simulation in your class, free of charge.</p>
+</div></section>
+<!-- practice -->
+<section class="band" id="practice"><div class="in narrow">
+<h2>Practise with AI and Excel</h2>
+<p>This is the prompt from the book. Copy it into any AI assistant. Then do the same work in Excel and compare the answers. AI can make mistakes, so don’t skip the second step.</p>
+<div class="prompt"><p class="lab" id="pl">LiveStat prompt</p><pre id="prompt" tabindex="0" aria-labelledby="pl">Find these five probabilities, and name the distribution you use for each.
+(1) Exactly 8 successes in 10 trials with p = 0.8. (2) At least 8 successes in the same trials. (3) No calls in an hour when the average is 4. (4) 8 calls or more in the same hour. (5) No faulty items in a sample of 5 from a box of 20 that has 4 faulty ones.
+Show a table to three decimal places, with the Excel formula for each.</pre>
+<div class="row"><button id="copy">Copy the prompt</button></div><p id="copied" role="status"></p></div>
+
+<h3>Excel practice file</h3>
+<p>Work on the Practice sheet first. Then look at the Answers sheet. </p>
+<div class="row"><a class="btn alt" href="../files/livestat-counts.xlsx" download>Download the Excel file</a></div>
+</div></section>
+<!-- /practice -->
+</main>
+<script src="../chapters.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id),R=Math.random;
+const nrm=()=>Math.sqrt(-2*Math.log(1-R()))*Math.cos(2*Math.PI*R());
+const sum=a=>a.reduce((s,v)=>s+v,0),mean=a=>sum(a)/a.length,sd=a=>{const m=mean(a);return Math.sqrt(sum(a.map(v=>(v-m)**2))/(a.length-1))};
+const num=(v,d=0)=>(Object.is(v,-0)?0:v).toLocaleString('en',{minimumFractionDigits:d,maximumFractionDigits:d}).replace('-','−');
+const say=(id,t)=>{$(id).textContent=t};
+const steps=(a,b,s)=>{const r=[];for(let i=0;a+i*s<=b+1e-9;i++)r.push(+(a+i*s).toFixed(6));return r};
+// Draws one chart. x and y are [low, high]; bars {a,b,h,y0,c,o}; lines {p:[[x,y]],c,w,dash,fill,o}; dots {x,y,c,r,o}; v = upright marker lines {x,t,c,dash}; notes {x,y,t,c,anchor}.
+function plot(id,o){
+ const s=$(id),H=o.H||300,W=s.clientWidth||700,L=o.yt?52:16,T=o.v&&o.v.some(m=>m.t)||o.yl?34:16,B=H-(o.xl?46:26),RR=18,[x0,x1]=o.x,[y0,y1]=o.y;
+ s.style.height=H+'px';s.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ const X=v=>L+(v-x0)/(x1-x0)*(W-L-RR),Y=v=>B-(v-y0)/(y1-y0)*(B-T),cl=v=>Math.max(y0,Math.min(y1,v)),col=c=>`var(--${c||'bar'})`;let g='';
+ (o.yt||[]).forEach(t=>g+=`<line x1="${L}" x2="${W-RR}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--line)"/><text x="${L-8}" y="${Y(t)+5}" text-anchor="end">${(o.yf||(v=>num(v)))(t)}</text>`);
+ if(o.yl)g+=`<text x="4" y="16">${o.yl}</text>`;
+ (o.lines||[]).filter(l=>l.fill).forEach(l=>g+=`<path d="M${l.p.map(([a,b])=>X(a).toFixed(1)+' '+Y(cl(b)).toFixed(1)).join('L')}L${X(l.p.at(-1)[0])} ${Y(y0)}L${X(l.p[0][0])} ${Y(y0)}Z" fill="${col(l.c)}" fill-opacity="${l.o??.25}"/>`);
+ (o.bars||[]).forEach(b=>{if(b.h){const w=X(b.b)-X(b.a),h=Math.abs(Y(y0+(b.y0||0)+b.h)-Y(y0+(b.y0||0)));g+=`<rect x="${X(b.a)+(w>6?1:0)}" y="${Y(y0+(b.y0||0)+b.h)}" width="${Math.max(.6,w-(w>6?2:.3))}" height="${h}" fill="${col(b.c)}" fill-opacity="${b.o??1}"/>`+(b.t?`<text x="${(X(b.a)+X(b.b))/2}" y="${Y(y0+(b.y0||0)+b.h)-6}" text-anchor="middle">${b.t}</text>`:'')}});
+ (o.lines||[]).filter(l=>!l.fill).forEach(l=>g+=`<path d="M${l.p.map(([a,b])=>X(a).toFixed(1)+' '+Y(cl(b)).toFixed(1)).join('L')}" fill="none" stroke="${col(l.c)}" stroke-width="${l.w||2.5}" stroke-linejoin="round" ${l.dash?'stroke-dasharray="6 5"':''}/>`);
+ (o.dots||[]).forEach(d=>g+=`<circle cx="${X(d.x)}" cy="${Y(d.y)}" r="${d.r||5}" fill="${col(d.c)}" fill-opacity="${d.o??1}"/>`);
+ g+=`<line x1="${L}" x2="${W-RR}" y1="${B}" y2="${B}" stroke="var(--ink)" stroke-width="1.5"/>`;
+ (o.xt||[]).forEach(t=>g+=`<text x="${X(Array.isArray(t)?t[0]:t)}" y="${B+19}" text-anchor="middle">${Array.isArray(t)?t[1]:(o.xf||(v=>num(v)))(t)}</text>`);
+ if(o.xl)g+=`<text x="${(L+W-RR)/2}" y="${H-6}" text-anchor="middle">${o.xl}</text>`;
+ (o.v||[]).forEach(m=>{const p=X(m.x),a=p>W-130?'end':p<90?'start':'middle';g+=`<line x1="${p}" x2="${p}" y1="${T-4}" y2="${B}" stroke="${col(m.c||'red')}" stroke-width="2.5" ${m.dash===false?'':'stroke-dasharray="6 4"'}/>`+(m.t?`<text x="${p}" y="${m.ty||T-12}" text-anchor="${a}" style="font-weight:700;fill:${col(m.c||'red')}">${m.t}</text>`:'')});
+ (o.notes||[]).forEach(n=>g+=`<text x="${X(n.x)}" y="${Y(n.y)}" text-anchor="${n.anchor||'middle'}" style="font-weight:600;fill:${col(n.c||'ink')}">${n.t}</text>`);
+ s.innerHTML=g;s.setAttribute('aria-label',o.label||'Chart');
+}
+let last=null,tot=Array(6).fill(0),maps=0;
+const EX=[226.7,211.4,98.5,30.6,7.1,1.6],LD=[229,211,93,35,7,1];
+function drop(){const c=Array(576).fill(0),pt=[];for(let i=0;i<537;i++){const x=R()*24,y=R()*24;pt.push([x,y]);c[Math.floor(y)*24+Math.floor(x)]++}const t=Array(6).fill(0);c.forEach(v=>t[Math.min(5,v)]++);t.forEach((v,i)=>tot[i]+=v);maps++;last={c,pt,t}}
+function render(){
+ const m=$('map'),W=Math.min(m.parentElement.clientWidth-40,430),g=W/24;m.style.cssText=`height:${W}px;width:${W}px`;m.setAttribute('viewBox',`0 0 ${W} ${W}`);
+ let h=`<rect width="${W}" height="${W}" fill="var(--soft)"/>`;
+ if(last)last.c.forEach((v,i)=>{if(v)h+=`<rect x="${i%24*g+.5}" y="${Math.floor(i/24)*g+.5}" width="${g-1}" height="${g-1}" fill="var(--bar)" fill-opacity="${[0,.18,.42,.7,.9,1][Math.min(5,v)]}"/>`});
+ for(let i=1;i<24;i++)h+=`<path d="M${i*g} 0V${W}M0 ${i*g}H${W}" stroke="var(--bg)" stroke-width=".7"/>`;
+ m.innerHTML=h;
+ const row=(n,a,d)=>`<tr><td>${n}</td>${a.map(v=>`<td>${v===''?'':num(v,d)}</td>`).join('')}</tr>`;
+ $('tb').innerHTML=(last?row('Your latest map',last.t,0):row('Your latest map',Array(6).fill(''),0))+(maps>1?row(`Average of ${num(maps)} maps`,tot.map(v=>v/maps),1):'')+row('Poisson formula',EX,1)+row('London, 1944',LD,0);
+ say('n1',last?last.t[0]:'–');say('n2',last?Math.max(...last.c):'–');say('n3',num(maps));
+ say('msg',!last?'Look for clusters and empty areas as soon as the points fall.':maps<3?'Do you see clusters and gaps? Nobody put them there. Drop the points again and see whether they stay in the same place.'
+ :maps<100?'The clusters move every time, but the table hardly changes.':'The average of your maps is close to the Poisson formula, and so are the real London numbers. Chance alone could have made that map.');
+}
+$('go').onclick=()=>{drop();render()};$('many').onclick=()=>{for(let i=0;i<100;i++)drop();render()};addEventListener('resize',render);render();
+}
+</script>
+<script src="../site.js"></script>
+</body></html>

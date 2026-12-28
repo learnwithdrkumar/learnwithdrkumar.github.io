@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Comparing categories | LiveStat</title>
+<meta name="claude:search" content="An interactive page on comparing categories from an introductory statistics book. Readers see a brief chapter summary, then try the idea in a live simulation. Navy and gold textbook style.">
+<meta name="description" content="Chapter 13 in brief, with a live simulation. Chi-square tests.">
+<meta name="author" content="Dr. Surender Kumar">
+<link rel="canonical" href="https://learnwithdrkumar.github.io/livestat/categories/">
+<meta property="og:title" content="Comparing categories | LiveStat">
+<meta property="og:description" content="Chapter 13 in brief, with a live simulation. Chi-square tests.">
+<meta property="og:image" content="https://learnwithdrkumar.github.io/livestat/assets/cover-art.jpg">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;700&family=Source+Sans+3:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="../site.css">
+</head><body data-root="../" data-page="categories">
+<main>
+<section class="band"><div class="in narrow"><div class="corner"><p>Compare what you see with what you would expect.</p><img src="../assets/chapter-categories.png" width="232" height="230" alt="Dr. Kumar taking notes on a clipboard"></div>
+<p id="place" style="font-weight:600;margin-bottom:6px"></p><h1 id="name">Comparing categories</h1>
+<p>Economists sent 4,870 invented résumés to real employers and changed only the names. One kind of name got a call 9.65% of the time, and the other 6.45%. <b>When all you have is counts in boxes, how can you tell a pattern from luck?</b></p>
+<h2 style="margin-top:1.3em">The chapter in brief</h2>
+<ul class="brief">
+<li><b>Chi-square</b> adds up the gaps between the counts you observe and the counts you expect.</li>
+<li>A <b>goodness-of-fit</b> test compares one variable with a claimed pattern.</li>
+<li>A test of <b>independence</b> asks whether two variables are connected.</li>
+<li>After a significant result, look inside the table to find <b>which boxes</b> caused it.</li>
+<li><b>Cramér’s V</b> measures how strong the link is. Chi-square alone doesn’t.</li>
+</ul>
+<p style="margin:0">The full explanation, the worked example and the exercises will be in the book, which is coming soon.</p>
+</div></section>
+
+<section class="band soft" id="simulation"><div class="in narrow">
+<h2>Try it: how big is a big chi-square?</h2>
+<p>Four websites bring job applications. You choose the true share of the North site, and the other three share the rest equally. Then see what chance does to the counts. All the data are invented.</p>
+<p><b>Predict first.</b> If the four sites are truly equal, will the four bars be equal too?</p>
+<div class="panel">
+<div class="two"><div class="ctl"><label for="s">True share of the North site <b id="so">25%</b></label><input type="range" id="s" min="25" max="40" step="1" value="25"></div>
+<div class="ctl"><label for="n">Applications</label><select id="n"><option value="60">60</option><option value="240" selected>240</option><option value="1000">1,000</option></select></div></div>
+<div class="row"><button id="one">Draw one sample</button><button id="many">Draw 1,000 samples</button><button class="alt" id="clr">Start again</button></div>
+<p class="lab">Your latest sample, and the count we expect if the sites are equal</p><svg id="bars" role="img" aria-label="Latest sample"></svg>
+<p class="lab">Chi-square of every sample</p><svg id="plot" role="img" aria-label="Chi-square values"></svg>
+<div class="nums"><div><b id="n1">–</b>latest χ²</div><div><b id="n2">0</b>samples so far</div><div><b id="n3">–</b>above 7.81</div></div>
+<p id="msg" aria-live="polite"></p>
+</div>
+<p style="margin:18px 0 0"><b>Teachers:</b> you are welcome to use this simulation in your class, free of charge.</p>
+</div></section>
+<!-- practice -->
+<section class="band" id="practice"><div class="in narrow">
+<h2>Practise with AI and Excel</h2>
+<p>This is the prompt from the book. Copy it into any AI assistant. Then do the same work in Excel and compare the answers. AI can make mistakes, so don’t skip the second step.</p>
+<div class="prompt"><p class="lab" id="pl">LiveStat prompt</p><pre id="prompt" tabindex="0" aria-labelledby="pl">Counts of job applications, as offer, interview only and rejected. Referred by an employee: 20, 30, 30. Job website: 22, 66, 132. University fair: 18, 34, 48.
+Do a chi-square test of independence. Show the expected counts in a table, then chi-square, the degrees of freedom and p. Add the Excel formulas for counts in B2:D4 and expected counts in B8:D10.</pre>
+<div class="row"><button id="copy">Copy the prompt</button></div><p id="copied" role="status"></p></div>
+
+<h3>Excel practice file</h3>
+<p>Work on the Practice sheet first. Then look at the Answers sheet. </p>
+<div class="row"><a class="btn alt" href="../files/livestat-categories.xlsx" download>Download the Excel file</a></div>
+</div></section>
+<!-- /practice -->
+</main>
+<script src="../chapters.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id),R=Math.random;
+const nrm=()=>Math.sqrt(-2*Math.log(1-R()))*Math.cos(2*Math.PI*R());
+const sum=a=>a.reduce((s,v)=>s+v,0),mean=a=>sum(a)/a.length,sd=a=>{const m=mean(a);return Math.sqrt(sum(a.map(v=>(v-m)**2))/(a.length-1))};
+const num=(v,d=0)=>(Object.is(v,-0)?0:v).toLocaleString('en',{minimumFractionDigits:d,maximumFractionDigits:d}).replace('-','−');
+const say=(id,t)=>{$(id).textContent=t};
+const steps=(a,b,s)=>{const r=[];for(let i=0;a+i*s<=b+1e-9;i++)r.push(+(a+i*s).toFixed(6));return r};
+// Draws one chart. x and y are [low, high]; bars {a,b,h,y0,c,o}; lines {p:[[x,y]],c,w,dash,fill,o}; dots {x,y,c,r,o}; v = upright marker lines {x,t,c,dash}; notes {x,y,t,c,anchor}.
+function plot(id,o){
+ const s=$(id),H=o.H||300,W=s.clientWidth||700,L=o.yt?52:16,T=o.v&&o.v.some(m=>m.t)||o.yl?34:16,B=H-(o.xl?46:26),RR=18,[x0,x1]=o.x,[y0,y1]=o.y;
+ s.style.height=H+'px';s.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ const X=v=>L+(v-x0)/(x1-x0)*(W-L-RR),Y=v=>B-(v-y0)/(y1-y0)*(B-T),cl=v=>Math.max(y0,Math.min(y1,v)),col=c=>`var(--${c||'bar'})`;let g='';
+ (o.yt||[]).forEach(t=>g+=`<line x1="${L}" x2="${W-RR}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--line)"/><text x="${L-8}" y="${Y(t)+5}" text-anchor="end">${(o.yf||(v=>num(v)))(t)}</text>`);
+ if(o.yl)g+=`<text x="4" y="16">${o.yl}</text>`;
+ (o.lines||[]).filter(l=>l.fill).forEach(l=>g+=`<path d="M${l.p.map(([a,b])=>X(a).toFixed(1)+' '+Y(cl(b)).toFixed(1)).join('L')}L${X(l.p.at(-1)[0])} ${Y(y0)}L${X(l.p[0][0])} ${Y(y0)}Z" fill="${col(l.c)}" fill-opacity="${l.o??.25}"/>`);
+ (o.bars||[]).forEach(b=>{if(b.h){const w=X(b.b)-X(b.a),h=Math.abs(Y(y0+(b.y0||0)+b.h)-Y(y0+(b.y0||0)));g+=`<rect x="${X(b.a)+(w>6?1:0)}" y="${Y(y0+(b.y0||0)+b.h)}" width="${Math.max(.6,w-(w>6?2:.3))}" height="${h}" fill="${col(b.c)}" fill-opacity="${b.o??1}"/>`+(b.t?`<text x="${(X(b.a)+X(b.b))/2}" y="${Y(y0+(b.y0||0)+b.h)-6}" text-anchor="middle">${b.t}</text>`:'')}});
+ (o.lines||[]).filter(l=>!l.fill).forEach(l=>g+=`<path d="M${l.p.map(([a,b])=>X(a).toFixed(1)+' '+Y(cl(b)).toFixed(1)).join('L')}" fill="none" stroke="${col(l.c)}" stroke-width="${l.w||2.5}" stroke-linejoin="round" ${l.dash?'stroke-dasharray="6 5"':''}/>`);
+ (o.dots||[]).forEach(d=>g+=`<circle cx="${X(d.x)}" cy="${Y(d.y)}" r="${d.r||5}" fill="${col(d.c)}" fill-opacity="${d.o??1}"/>`);
+ g+=`<line x1="${L}" x2="${W-RR}" y1="${B}" y2="${B}" stroke="var(--ink)" stroke-width="1.5"/>`;
+ (o.xt||[]).forEach(t=>g+=`<text x="${X(Array.isArray(t)?t[0]:t)}" y="${B+19}" text-anchor="middle">${Array.isArray(t)?t[1]:(o.xf||(v=>num(v)))(t)}</text>`);
+ if(o.xl)g+=`<text x="${(L+W-RR)/2}" y="${H-6}" text-anchor="middle">${o.xl}</text>`;
+ (o.v||[]).forEach(m=>{const p=X(m.x),a=p>W-130?'end':p<90?'start':'middle';g+=`<line x1="${p}" x2="${p}" y1="${T-4}" y2="${B}" stroke="${col(m.c||'red')}" stroke-width="2.5" ${m.dash===false?'':'stroke-dasharray="6 4"'}/>`+(m.t?`<text x="${p}" y="${m.ty||T-12}" text-anchor="${a}" style="font-weight:700;fill:${col(m.c||'red')}">${m.t}</text>`:'')});
+ (o.notes||[]).forEach(n=>g+=`<text x="${X(n.x)}" y="${Y(n.y)}" text-anchor="${n.anchor||'middle'}" style="font-weight:600;fill:${col(n.c||'ink')}">${n.t}</text>`);
+ s.innerHTML=g;s.setAttribute('aria-label',o.label||'Chart');
+}
+let X=[],last=null;const SN=['North','South','East','West'];
+function one(){const s=+$('s').value/100,n=+$('n').value,c=[0,0,0,0];for(let i=0;i<n;i++)c[R()<s?0:1+Math.floor(3*R())]++;const e=n/4;last=c;X.push(c.reduce((t,o)=>t+(o-e)**2/e,0))}
+function render(){
+ const n=+$('n').value,e=n/4,k=X.length,top=Math.max(2*e,...(last||[0]))*1.12;$('so').textContent=$('s').value+'%';
+ plot('bars',{H:190,x:[0,4],y:[0,top],xt:[.5,1.5,2.5,3.5],xf:v=>(innerWidth<600&&last?SN[Math.floor(v)][0]:SN[Math.floor(v)])+(last?': '+num(last[Math.floor(v)]):''),bars:last?last.map((h,i)=>({a:i+.15,b:i+.85,h,c:i?'bar':'gold'})):[],lines:[{p:[[0,e],[4,e]],c:'red',dash:1}],notes:[{x:3.98,y:top*.93,t:'red line: expected, '+num(e),c:'red',anchor:'end'}],label:last?'Counts '+last.join(', '):'No sample yet'});
+ const c={};X.forEach(v=>{const j=Math.min(24,Math.floor(v));c[j]=(c[j]||0)+1});const mx=Math.max(5,...Object.values(c)),show=k>=1000&&$('s').value==='25',f=x=>k*Math.sqrt(x)*Math.exp(-x/2)/2.50663;
+ plot('plot',{H:240,x:[0,25],y:[0,Math.max(mx,show?f(1):0)*1.1],xt:steps(0,25,5),xl:'Chi-square (25 means 24 or more)'.replace('25 means','the last bar means'),bars:Object.entries(c).map(([j,h])=>({a:+j,b:+j+1,h,c:+j>=8?'red':'bar'})),lines:show?[{p:steps(0,25,.1).map(x=>[x,f(x)]),c:'red'}]:[],v:[{x:7.81,t:'critical value 7.81',c:'good'}],label:`${k} chi-square values`});
+ const a=X.filter(v=>v>7.815).length;say('n1',k?num(X.at(-1),2):'–');say('n2',num(k));say('n3',k?num(a/k*100,1)+'%':'–');
+ const eq=$('s').value==='25';
+ say('msg',!k?'Draw one sample first.':k<1000?`In this sample, χ² is ${num(X.at(-1),2)}. ${X.at(-1)>7.815?(eq?'The test says that the sites differ, but they don’t. This is a false alarm.':'The test notices the difference.'):(eq?'The bars are not equal, but the gaps are normal for chance.':'The North site really is better, but the test doesn’t notice.')}`
+ :eq?`The sites are equal, and χ² was above 7.81 in ${num(a/k*100,1)}% of the samples. In the long run it is about 5%.`:`The North site really is better. The test noticed it in ${num(a/k*100,1)}% of the samples. ${a/k<.8?'Try more applications.':'This is enough data to see the difference.'}`);
+}
+const draw=k=>{for(let i=0;i<k;i++)one();if(X.length>10000)X=X.slice(-10000);render()},reset=()=>{X=[];last=null;render()};
+$('one').onclick=()=>draw(1);$('many').onclick=()=>draw(1000);$('clr').onclick=reset;$('s').oninput=reset;$('n').onchange=reset;addEventListener('resize',render);render();
+}
+</script>
+<script src="../site.js"></script>
+</body></html>

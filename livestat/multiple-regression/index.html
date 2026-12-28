@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prediction with many variables | LiveStat</title>
+<meta name="claude:search" content="An interactive page on prediction with many variables from an introductory statistics book. Readers see a brief chapter summary, then try the idea in a live simulation. Navy and gold textbook style.">
+<meta name="description" content="Chapter 17 in brief, with a live simulation. Multiple regression.">
+<meta name="author" content="Dr. Surender Kumar">
+<link rel="canonical" href="https://learnwithdrkumar.github.io/livestat/multiple-regression/">
+<meta property="og:title" content="Prediction with many variables | LiveStat">
+<meta property="og:description" content="Chapter 17 in brief, with a live simulation. Multiple regression.">
+<meta property="og:image" content="https://learnwithdrkumar.github.io/livestat/assets/cover-art.jpg">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;700&family=Source+Sans+3:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="../site.css">
+</head><body data-root="../" data-page="multiple-regression">
+<main>
+<section class="band"><div class="in narrow"><div class="corner"><p>Compare like with like before you judge a cause.</p><img src="../assets/chapter-multiple-regression.png" width="232" height="230" alt="Dr. Kumar holding a measuring tape"></div>
+<p id="place" style="font-weight:600;margin-bottom:6px"></p><h1 id="name">Prediction with many variables</h1>
+<p>In the summer of 2021, Zillow bought 9,680 houses at prices suggested by its algorithm. A few months later it announced a loss of about $304 million and closed the business. <b>When many things matter at once, how do you find out what each one does, and how far can you trust the answer?</b></p>
+<h2 style="margin-top:1.3em">The chapter in brief</h2>
+<ul class="brief">
+<li><b>Multiple regression</b> puts several predictors into one equation.</li>
+<li>Each slope tells you what one predictor does while the others are <b>held constant</b>.</li>
+<li>A slope of zero can mean “no effect”, or <b>two effects that cancel</b> each other.</li>
+<li><b>R²</b> always goes up when you add a predictor. <b>Adjusted R²</b> charges a price for each one.</li>
+<li>You can control only for what you have <b>measured</b>.</li>
+</ul>
+<p style="margin:0">The full explanation, the worked example and the exercises will be in the book, which is coming soon.</p>
+</div></section>
+
+<section class="band soft" id="simulation"><div class="in narrow">
+<h2>Try it: the hidden size</h2>
+<p>Here are 200 invented flats. For flats of the same size, each extra kilometre from the centre really lowers the price by $14,000. But in many cities, flats further out are also larger. You decide how much larger.</p>
+<p><b>Predict first.</b> Can a real effect of distance disappear completely from the graph?</p>
+<div class="panel">
+<div class="ctl"><label for="g">Each km further out, flats are larger by <b id="go">0 m²</b></label><input type="range" id="g" min="0" max="8" step="0.5" value="0"></div>
+<div class="ctl"><label for="h">Show in gold</label><select id="h"><option value="0">no flats</option><option value="70">flats of about 70 m²</option><option value="90">flats of about 90 m²</option><option value="110">flats of about 110 m²</option></select></div>
+<div class="row"><button id="new">Take 200 new flats</button></div>
+<p class="lab">Price and distance</p><svg id="plot" role="img" aria-label="Price and distance of 200 flats"></svg>
+<div class="nums"><div><b id="n1"></b>per km, distance alone</div><div><b id="n2"></b>per km, size held constant</div></div>
+<p id="msg" aria-live="polite"></p>
+</div>
+<p style="margin:18px 0 0"><b>Teachers:</b> you are welcome to use this simulation in your class, free of charge.</p>
+</div></section>
+<!-- practice -->
+<section class="band" id="practice"><div class="in narrow">
+<h2>Practise with AI and Excel</h2>
+<p>This is the prompt from the book. Copy it into any AI assistant. Then do the same work in Excel and compare the answers. AI can make mistakes, so don’t skip the second step.</p>
+<div class="prompt"><p class="lab" id="pl">LiveStat prompt</p><pre id="prompt" tabindex="0" aria-labelledby="pl">Under this line I paste four columns from Excel: size (m²), distance (km), age (years) and price ($1,000s) of 15 flats.
+Fit a multiple regression that predicts price from the other three. Show slope, standard error, t and p for each predictor, then R² and adjusted R². Predict the price for size 90, distance 5 and age 20. Add the Excel formulas.</pre>
+<div class="row"><button id="copy">Copy the prompt</button></div><p id="copied" role="status"></p></div>
+<p><b>One more step in this chapter:</b> download the Excel file, copy the cells A1:D16 from its Practice sheet, and paste them under the prompt before you send it.</p>
+<h3>Excel practice file</h3>
+<p>Work on the Practice sheet first. Then look at the Answers sheet. </p>
+<div class="row"><a class="btn alt" href="../files/livestat-multiple-regression.xlsx" download>Download the Excel file</a></div>
+</div></section>
+<!-- /practice -->
+</main>
+<script src="../chapters.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id),R=Math.random;
+const nrm=()=>Math.sqrt(-2*Math.log(1-R()))*Math.cos(2*Math.PI*R());
+const sum=a=>a.reduce((s,v)=>s+v,0),mean=a=>sum(a)/a.length,sd=a=>{const m=mean(a);return Math.sqrt(sum(a.map(v=>(v-m)**2))/(a.length-1))};
+const num=(v,d=0)=>(Object.is(v,-0)?0:v).toLocaleString('en',{minimumFractionDigits:d,maximumFractionDigits:d}).replace('-','−');
+const say=(id,t)=>{$(id).textContent=t};
+const steps=(a,b,s)=>{const r=[];for(let i=0;a+i*s<=b+1e-9;i++)r.push(+(a+i*s).toFixed(6));return r};
+// Draws one chart. x and y are [low, high]; bars {a,b,h,y0,c,o}; lines {p:[[x,y]],c,w,dash,fill,o}; dots {x,y,c,r,o}; v = upright marker lines {x,t,c,dash}; notes {x,y,t,c,anchor}.
+function plot(id,o){
+ const s=$(id),H=o.H||300,W=s.clientWidth||700,L=o.yt?52:16,T=o.v&&o.v.some(m=>m.t)||o.yl?34:16,B=H-(o.xl?46:26),RR=18,[x0,x1]=o.x,[y0,y1]=o.y;
+ s.style.height=H+'px';s.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ const X=v=>L+(v-x0)/(x1-x0)*(W-L-RR),Y=v=>B-(v-y0)/(y1-y0)*(B-T),cl=v=>Math.max(y0,Math.min(y1,v)),col=c=>`var(--${c||'bar'})`;let g='';
+ (o.yt||[]).forEach(t=>g+=`<line x1="${L}" x2="${W-RR}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--line)"/><text x="${L-8}" y="${Y(t)+5}" text-anchor="end">${(o.yf||(v=>num(v)))(t)}</text>`);
+ if(o.yl)g+=`<text x="4" y="16">${o.yl}</text>`;
+ (o.lines||[]).filter(l=>l.fill).forEach(l=>g+=`<path d="M${l.p.map(([a,b])=>X(a).toFixed(1)+' '+Y(cl(b)).toFixed(1)).join('L')}L${X(l.p.at(-1)[0])} ${Y(y0)}L${X(l.p[0][0])} ${Y(y0)}Z" fill="${col(l.c)}" fill-opacity="${l.o??.25}"/>`);
+ (o.bars||[]).forEach(b=>{if(b.h){const w=X(b.b)-X(b.a),h=Math.abs(Y(y0+(b.y0||0)+b.h)-Y(y0+(b.y0||0)));g+=`<rect x="${X(b.a)+(w>6?1:0)}" y="${Y(y0+(b.y0||0)+b.h)}" width="${Math.max(.6,w-(w>6?2:.3))}" height="${h}" fill="${col(b.c)}" fill-opacity="${b.o??1}"/>`+(b.t?`<text x="${(X(b.a)+X(b.b))/2}" y="${Y(y0+(b.y0||0)+b.h)-6}" text-anchor="middle">${b.t}</text>`:'')}});
+ (o.lines||[]).filter(l=>!l.fill).forEach(l=>g+=`<path d="M${l.p.map(([a,b])=>X(a).toFixed(1)+' '+Y(cl(b)).toFixed(1)).join('L')}" fill="none" stroke="${col(l.c)}" stroke-width="${l.w||2.5}" stroke-linejoin="round" ${l.dash?'stroke-dasharray="6 5"':''}/>`);
+ (o.dots||[]).forEach(d=>g+=`<circle cx="${X(d.x)}" cy="${Y(d.y)}" r="${d.r||5}" fill="${col(d.c)}" fill-opacity="${d.o??1}"/>`);
+ g+=`<line x1="${L}" x2="${W-RR}" y1="${B}" y2="${B}" stroke="var(--ink)" stroke-width="1.5"/>`;
+ (o.xt||[]).forEach(t=>g+=`<text x="${X(Array.isArray(t)?t[0]:t)}" y="${B+19}" text-anchor="middle">${Array.isArray(t)?t[1]:(o.xf||(v=>num(v)))(t)}</text>`);
+ if(o.xl)g+=`<text x="${(L+W-RR)/2}" y="${H-6}" text-anchor="middle">${o.xl}</text>`;
+ (o.v||[]).forEach(m=>{const p=X(m.x),a=p>W-130?'end':p<90?'start':'middle';g+=`<line x1="${p}" x2="${p}" y1="${T-4}" y2="${B}" stroke="${col(m.c||'red')}" stroke-width="2.5" ${m.dash===false?'':'stroke-dasharray="6 4"'}/>`+(m.t?`<text x="${p}" y="${m.ty||T-12}" text-anchor="${a}" style="font-weight:700;fill:${col(m.c||'red')}">${m.t}</text>`:'')});
+ (o.notes||[]).forEach(n=>g+=`<text x="${X(n.x)}" y="${Y(n.y)}" text-anchor="${n.anchor||'middle'}" style="font-weight:600;fill:${col(n.c||'ink')}">${n.t}</text>`);
+ s.innerHTML=g;s.setAttribute('aria-label',o.label||'Chart');
+}
+let F=[];const make=()=>{F=Array.from({length:200},()=>({d:1+11*R(),e:16*nrm(),u:20*nrm()}));render()};
+function render(){
+ const g=+$('g').value,h=+$('h').value;say('go',num(g,1)+' m²');
+ const D=F.map(f=>f.d),Z=F.map(f=>Math.max(30,90+g*(f.d-6.5)+f.e)),P=F.map((f,i)=>90+3*Z[i]-14*f.d+f.u),md=mean(D),mz=mean(Z),mp=mean(P);
+ const S=(a,ma,b,mb)=>sum(a.map((v,i)=>(v-ma)*(b[i]-mb))),dd=S(D,md,D,md),zz=S(Z,mz,Z,mz),dz=S(D,md,Z,mz),dp=S(D,md,P,mp),zp=S(Z,mz,P,mp);
+ const b=dp/dd,B=(dp*zz-zp*dz)/(dd*zz-dz*dz),C=(zp*dd-dp*dz)/(dd*zz-dz*dz),A=mp-B*md-C*mz,near=i=>h&&Math.abs(Z[i]-h)<=6;
+ const ln=(f,c,dash)=>({p:[[0.5,f(0.5)],[12.5,f(12.5)]],c,w:3,dash});
+ const lines=[ln(x=>mp+b*(x-md),'red')];if(h)lines.push(ln(x=>A+C*h+B*x,'gold',1));
+ plot('plot',{H:360,x:[0,13],y:[0,620],xt:steps(0,12,2),yt:steps(0,600,200),xl:'Distance to the centre (km)',yl:'Price ($1,000s)',dots:[...F.map((f,i)=>i).sort((i,j)=>near(i)-near(j))].map(i=>({x:D[i],y:P[i],r:near(i)?6:3.5,c:near(i)?'gold':'bar',o:h&&!near(i)?.25:.8})),lines,label:`Slope for distance alone ${num(b,1)}, with size held constant ${num(B,1)}`});
+ const $$=v=>(v<0?'−':'+')+'$'+num(Math.abs(v)*1000);say('n1',$$(b));say('n2',$$(B));
+ say('msg',Math.abs(b)<2.5?'With distance alone, the effect has almost disappeared. The larger size of the far flats cancels it. With size held constant, it is still there.'
+ :b>0?'Now the graph says that flats further out cost more! This is only because they are larger. Compare flats of the same size.'
+ :g===0?'Size has nothing to do with distance here, so the two slopes are almost the same. Now move the slider.':'The red line is too flat. It mixes the effect of distance with the effect of size.');
+}
+$('g').oninput=$('h').onchange=render;$('new').onclick=make;addEventListener('resize',render);make();
+}
+</script>
+<script src="../site.js"></script>
+</body></html>

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Building a better model | LiveStat</title>
+<meta name="claude:search" content="An interactive page on building a better model from an introductory statistics book. Readers see a brief chapter summary, then try the idea in a live simulation. Navy and gold textbook style.">
+<meta name="description" content="Chapter 18 in brief, with a live simulation. Categorical predictors, curves, multicollinearity, choosing variables.">
+<meta name="author" content="Dr. Surender Kumar">
+<link rel="canonical" href="https://learnwithdrkumar.github.io/livestat/models/">
+<meta property="og:title" content="Building a better model | LiveStat">
+<meta property="og:description" content="Chapter 18 in brief, with a live simulation. Categorical predictors, curves, multicollinearity, choosing variables.">
+<meta property="og:image" content="https://learnwithdrkumar.github.io/livestat/assets/cover-art.jpg">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;700&family=Source+Sans+3:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="../site.css">
+</head><body data-root="../" data-page="models">
+<main>
+<section class="band"><div class="in narrow"><div class="corner"><p>Test every model on data it has never seen.</p><img src="../assets/chapter-models.png" width="232" height="230" alt="Dr. Kumar adjusting a pair of glasses"></div>
+<p id="place" style="font-weight:600;margin-bottom:6px"></p><h1 id="name">Building a better model</h1>
+<p>Google once compared 50 million search terms with 1,152 flu numbers and built a famous prediction machine. It was too high in 100 out of 108 weeks. <b>How do you build a model that learns the pattern and not the noise?</b></p>
+<h2 style="margin-top:1.3em">The chapter in brief</h2>
+<ul class="brief">
+<li>An <b>indicator variable</b>, 1 or 0, puts a category into a regression.</li>
+<li>A <b>squared term</b> or a logarithm lets a regression follow a curve.</li>
+<li><b>Multicollinearity</b> means that two predictors tell the same story, so the computer can’t share out the credit.</li>
+<li>An <b>overfitted</b> model has learned the accidents of the old data. Test it on new data.</li>
+<li>When two models are almost equally good, choose the <b>simpler</b> one.</li>
+</ul>
+<p style="margin:0">The full explanation, the worked example and the exercises will be in the book, which is coming soon.</p>
+</div></section>
+
+<section class="band soft" id="simulation"><div class="in narrow">
+<h2>Try it: learn the pattern, not the noise</h2>
+<p>Twelve invented employees (dark points) teach the model. Twelve others (gold points) test it. You choose how flexible the curve is.</p>
+<p><b>Predict first.</b> Will the most flexible curve make the best predictions for new people?</p>
+<div class="panel">
+<div class="ctl"><label for="d">How flexible is the curve? Degree <b id="do">1</b></label><input type="range" id="d" min="1" max="9" step="1" value="1"></div>
+<div class="row"><button id="new">Draw new employees</button><button class="alt" id="all">Show the miss for every degree</button></div>
+<p class="lab">Salary and years of experience</p><svg id="plot" role="img" aria-label="Salary and experience with a fitted curve"></svg>
+<div class="nums"><div><b id="n1"></b>typical miss, old data</div><div><b id="n2"></b>typical miss, new data</div></div>
+<div id="two" hidden><p class="lab">Typical miss for each degree: old data in blue, new data in gold</p><svg id="err" role="img" aria-label="Typical miss for each degree"></svg></div>
+<p id="msg" aria-live="polite"></p>
+</div>
+<p style="margin:18px 0 0"><b>Teachers:</b> you are welcome to use this simulation in your class, free of charge.</p>
+</div></section>
+<!-- practice -->
+<section class="band" id="practice"><div class="in narrow">
+<h2>Practise with AI and Excel</h2>
+<p>This is the prompt from the book. Copy it into any AI assistant. Then do the same work in Excel and compare the answers. AI can make mistakes, so don’t skip the second step.</p>
+<div class="prompt"><p class="lab" id="pl">LiveStat prompt</p><pre id="prompt" tabindex="0" aria-labelledby="pl">Under this line I paste four columns from Excel: years of experience, years squared, code (1 or 0) and salary ($1,000s) of 16 employees.
+Fit a multiple regression that predicts salary from the other three. Show slope, standard error, t and p for each predictor. Then predict the salary for 10 years with code = 1, and for 40 years with code = 0. Warn me if a prediction is unsafe.</pre>
+<div class="row"><button id="copy">Copy the prompt</button></div><p id="copied" role="status"></p></div>
+<p><b>One more step in this chapter:</b> download the Excel file, copy the cells A1:D17 from its Practice sheet, and paste them under the prompt before you send it.</p>
+<h3>Excel practice file</h3>
+<p>Work on the Practice sheet first. Then look at the Answers sheet. </p>
+<div class="row"><a class="btn alt" href="../files/livestat-models.xlsx" download>Download the Excel file</a></div>
+</div></section>
+<!-- /practice -->
+</main>
+<script src="../chapters.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id),R=Math.random;
+const nrm=()=>Math.sqrt(-2*Math.log(1-R()))*Math.cos(2*Math.PI*R());
+const sum=a=>a.reduce((s,v)=>s+v,0),mean=a=>sum(a)/a.length,sd=a=>{const m=mean(a);return Math.sqrt(sum(a.map(v=>(v-m)**2))/(a.length-1))};
+const num=(v,d=0)=>(Object.is(v,-0)?0:v).toLocaleString('en',{minimumFractionDigits:d,maximumFractionDigits:d}).replace('-','−');
+const say=(id,t)=>{$(id).textContent=t};
+const steps=(a,b,s)=>{const r=[];for(let i=0;a+i*s<=b+1e-9;i++)r.push(+(a+i*s).toFixed(6));return r};
+// Draws one chart. x and y are [low, high]; bars {a,b,h,y0,c,o}; lines {p:[[x,y]],c,w,dash,fill,o}; dots {x,y,c,r,o}; v = upright marker lines {x,t,c,dash}; notes {x,y,t,c,anchor}.
+function plot(id,o){
+ const s=$(id),H=o.H||300,W=s.clientWidth||700,L=o.yt?52:16,T=o.v&&o.v.some(m=>m.t)||o.yl?34:16,B=H-(o.xl?46:26),RR=18,[x0,x1]=o.x,[y0,y1]=o.y;
+ s.style.height=H+'px';s.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ const X=v=>L+(v-x0)/(x1-x0)*(W-L-RR),Y=v=>B-(v-y0)/(y1-y0)*(B-T),cl=v=>Math.max(y0,Math.min(y1,v)),col=c=>`var(--${c||'bar'})`;let g='';
+ (o.yt||[]).forEach(t=>g+=`<line x1="${L}" x2="${W-RR}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--line)"/><text x="${L-8}" y="${Y(t)+5}" text-anchor="end">${(o.yf||(v=>num(v)))(t)}</text>`);
+ if(o.yl)g+=`<text x="4" y="16">${o.yl}</text>`;
+ (o.lines||[]).filter(l=>l.fill).forEach(l=>g+=`<path d="M${l.p.map(([a,b])=>X(a).toFixed(1)+' '+Y(cl(b)).toFixed(1)).join('L')}L${X(l.p.at(-1)[0])} ${Y(y0)}L${X(l.p[0][0])} ${Y(y0)}Z" fill="${col(l.c)}" fill-opacity="${l.o??.25}"/>`);
+ (o.bars||[]).forEach(b=>{if(b.h){const w=X(b.b)-X(b.a),h=Math.abs(Y(y0+(b.y0||0)+b.h)-Y(y0+(b.y0||0)));g+=`<rect x="${X(b.a)+(w>6?1:0)}" y="${Y(y0+(b.y0||0)+b.h)}" width="${Math.max(.6,w-(w>6?2:.3))}" height="${h}" fill="${col(b.c)}" fill-opacity="${b.o??1}"/>`+(b.t?`<text x="${(X(b.a)+X(b.b))/2}" y="${Y(y0+(b.y0||0)+b.h)-6}" text-anchor="middle">${b.t}</text>`:'')}});
+ (o.lines||[]).filter(l=>!l.fill).forEach(l=>g+=`<path d="M${l.p.map(([a,b])=>X(a).toFixed(1)+' '+Y(cl(b)).toFixed(1)).join('L')}" fill="none" stroke="${col(l.c)}" stroke-width="${l.w||2.5}" stroke-linejoin="round" ${l.dash?'stroke-dasharray="6 5"':''}/>`);
+ (o.dots||[]).forEach(d=>g+=`<circle cx="${X(d.x)}" cy="${Y(d.y)}" r="${d.r||5}" fill="${col(d.c)}" fill-opacity="${d.o??1}"/>`);
+ g+=`<line x1="${L}" x2="${W-RR}" y1="${B}" y2="${B}" stroke="var(--ink)" stroke-width="1.5"/>`;
+ (o.xt||[]).forEach(t=>g+=`<text x="${X(Array.isArray(t)?t[0]:t)}" y="${B+19}" text-anchor="middle">${Array.isArray(t)?t[1]:(o.xf||(v=>num(v)))(t)}</text>`);
+ if(o.xl)g+=`<text x="${(L+W-RR)/2}" y="${H-6}" text-anchor="middle">${o.xl}</text>`;
+ (o.v||[]).forEach(m=>{const p=X(m.x),a=p>W-130?'end':p<90?'start':'middle';g+=`<line x1="${p}" x2="${p}" y1="${T-4}" y2="${B}" stroke="${col(m.c||'red')}" stroke-width="2.5" ${m.dash===false?'':'stroke-dasharray="6 4"'}/>`+(m.t?`<text x="${p}" y="${m.ty||T-12}" text-anchor="${a}" style="font-weight:700;fill:${col(m.c||'red')}">${m.t}</text>`:'')});
+ (o.notes||[]).forEach(n=>g+=`<text x="${X(n.x)}" y="${Y(n.y)}" text-anchor="${n.anchor||'middle'}" style="font-weight:600;fill:${col(n.c||'ink')}">${n.t}</text>`);
+ s.innerHTML=g;s.setAttribute('aria-label',o.label||'Chart');
+}
+let A,B,E,show=false;const truth=x=>42+5*x-.137*x*x,u=x=>(x-11.5)/10.5;
+// Least squares with orthogonal polynomials (Gram-Schmidt on the training points), which stays stable up to degree 9.
+function fit(P,deg){const X=P.map(p=>u(p.x)),Q=[],al=[],be=[],nn=[],dot=(a,b)=>sum(a.map((v,i)=>v*b[i]));let q0=X.map(()=>1),qm=null;const co=[];
+ for(let k=0;k<=deg;k++){nn[k]=dot(q0,q0);co[k]=dot(q0,P.map(p=>p.y))/nn[k];al[k]=dot(q0.map((v,i)=>v*X[i]),q0)/nn[k];be[k]=k?nn[k]/nn[k-1]:0;const q1=q0.map((v,i)=>(X[i]-al[k])*v-(k?be[k]*qm[i]:0));qm=q0;q0=q1}
+ return x=>{const z=u(x);let a=1,b=0,s=co[0];for(let k=0;k<deg;k++){const c=(z-al[k])*a-(k?be[k]*b:0);b=a;a=c;s+=co[k+1]*a}return s}}
+const miss=(P,f)=>Math.sqrt(mean(P.map(p=>(p.y-f(p.x))**2)));
+function make(){const pt=(i,o)=>{const x=1+(i+o)*21/11.6;return{x,y:truth(x)+6*nrm()}};A=Array.from({length:12},(_,i)=>pt(i,.3*R()));B=Array.from({length:12},(_,i)=>pt(i,.3*R()));E=Array.from({length:9},(_,k)=>{const f=fit(A,k+1);return[miss(A,f),miss(B,f)]});render()}
+function render(){
+ const d=+$('d').value,f=fit(A,d),lo=A[0].x,hi=A[11].x,[a,b]=E[d-1],best=E.reduce((m,e,i)=>e[1]<E[m][1]?i:m,0)+1;say('do',d);
+ plot('plot',{H:330,x:[0,24],y:[20,130],xt:steps(0,20,5),yt:steps(40,120,40),xl:'Years of experience',yl:'Salary ($1,000s)',lines:[{p:steps(lo,hi,(hi-lo)/300).map(x=>[x,Math.max(20,Math.min(130,f(x)))]),c:'red',w:3}],dots:[...A.map(p=>({x:p.x,y:p.y,r:6})),...B.map(p=>({x:p.x,y:p.y,r:6,c:'gold'}))],label:`Curve of degree ${d}`});
+ const m$=v=>'$'+num(v*1000);say('n1',m$(a));say('n2',m$(b));$('two').hidden=!show;
+ if(show){const T=Math.min(30,Math.max(...E.map(e=>e[1]))*1.1),c=v=>Math.min(T,v);plot('err',{H:230,x:[.5,9.5],y:[0,T],xt:steps(1,9,1),yt:steps(0,T,T>15?10:5),xl:'Degree',yl:'Miss ($1,000s)',lines:[{p:E.map((e,i)=>[i+1,c(e[0])]),c:'bar',w:3},{p:E.map((e,i)=>[i+1,c(e[1])]),c:'gold',w:3}],dots:E.flatMap((e,i)=>[{x:i+1,y:c(e[0]),r:4},{x:i+1,y:c(e[1]),r:4,c:'gold'}]),label:`The smallest miss on new data is at degree ${best}`})}
+ say('msg',d===1?'A straight line is stiff. Does it miss the bend? Raise the degree one step at a time.':d<=3?'A gentle curve. Look at both numbers, and then go further.':`The curve now runs after single points. ${b>1.5*a?`It misses the new people by ${num(b/a,1)} times as much as the old ones. This is overfitting.`:'For these people it still works. Draw new employees and look again.'}`+(show?` For these data, degree ${best} was best on the new people.`:''));
+}
+$('d').oninput=render;$('new').onclick=make;$('all').onclick=()=>{show=!show;$('all').textContent=show?'Hide the miss for every degree':'Show the miss for every degree';render()};addEventListener('resize',render);make();
+}
+</script>
+<script src="../site.js"></script>
+</body></html>

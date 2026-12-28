@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>When the usual conditions fail | LiveStat</title>
+<meta name="claude:search" content="An interactive page on when the usual conditions fail from an introductory statistics book. Readers see a brief chapter summary, then try the idea in a live simulation. Navy and gold textbook style.">
+<meta name="description" content="Chapter 15 in brief, with a live simulation. Nonparametric tests.">
+<meta name="author" content="Dr. Surender Kumar">
+<link rel="canonical" href="https://learnwithdrkumar.github.io/livestat/nonparametric/">
+<meta property="og:title" content="When the usual conditions fail | LiveStat">
+<meta property="og:description" content="Chapter 15 in brief, with a live simulation. Nonparametric tests.">
+<meta property="og:image" content="https://learnwithdrkumar.github.io/livestat/assets/cover-art.jpg">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;700&family=Source+Sans+3:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="../site.css">
+</head><body data-root="../" data-page="nonparametric">
+<main>
+<section class="band"><div class="in narrow"><div class="corner"><p>When one value spoils the average, look at the order.</p><img src="../assets/chapter-nonparametric.png" width="232" height="230" alt="Dr. Kumar scratching the back of the head"></div>
+<p id="place" style="font-weight:600;margin-bottom:6px"></p><h1 id="name">When the usual conditions fail</h1>
+<p>On a website called Chatbot Arena, people read two AI answers and say only which one is better. Nobody gives a number, and still a full ranking appears. <b>What can you do when your data are only an order, or when one crazy value spoils the average?</b></p>
+<h2 style="margin-top:1.3em">The chapter in brief</h2>
+<ul class="brief">
+<li><b>Ranks</b> keep the order of the data and ignore how extreme the extreme values are.</li>
+<li>The <b>rank-sum test</b> compares two groups, and the <b>signed-rank test</b> compares matched pairs.</li>
+<li>The <b>Kruskal–Wallis test</b> compares three or more groups.</li>
+<li><b>Spearman’s correlation</b> measures how well two rankings agree.</li>
+<li>When the usual conditions hold, the usual tests are a little stronger. Don’t change without a reason.</li>
+</ul>
+<p style="margin:0">The full explanation, the worked example and the exercises will be in the book, which is coming soon.</p>
+</div></section>
+
+<section class="band soft" id="simulation"><div class="in narrow">
+<h2>Try it: one crazy value</h2>
+<p>Two chatbots help eight customers each. You choose how much slower chatbot B really is, and whether some customers go away and come back much later. Then two tests look at the same data. All the data are invented.</p>
+<p><b>Predict first.</b> If a few times are very long, which test will notice the difference more often?</p>
+<div class="panel">
+<div class="ctl"><label for="d">Chatbot B is really slower by <b id="do">15 minutes</b></label><input type="range" id="d" min="0" max="30" step="5" value="15"></div>
+<div class="ctl"><label for="s">Times</label><select id="s"><option value="0">bell-shaped</option><option value="1">with a few very long times</option></select></div>
+<div class="row"><button id="one">Run one study</button><button id="many">Run 1,000 studies</button><button class="alt" id="clr">Start again</button></div>
+<p class="lab">Your latest study. Values off the chart stand at the edge.</p><svg id="plot" role="img" aria-label="Times for two chatbots"></svg>
+<div class="nums"><div><b id="n1">0</b>studies</div><div><b id="n2">–</b>t test finds a difference</div><div><b id="n3">–</b>rank test finds a difference</div></div>
+<p id="msg" aria-live="polite"></p>
+</div>
+<p style="margin:18px 0 0"><b>Teachers:</b> you are welcome to use this simulation in your class, free of charge.</p>
+</div></section>
+<!-- practice -->
+<section class="band" id="practice"><div class="in narrow">
+<h2>Practise with AI and Excel</h2>
+<p>This is the prompt from the book. Copy it into any AI assistant. Then do the same work in Excel and compare the answers. AI can make mistakes, so don’t skip the second step.</p>
+<div class="prompt"><p class="lab" id="pl">LiveStat prompt</p><pre id="prompt" tabindex="0" aria-labelledby="pl">Minutes to solve a problem. Chatbot A: 12, 15, 18, 22, 25, 31, 36, 41.
+Chatbot B: 27, 33, 38, 44, 47, 52, 58, 240.
+Do a Wilcoxon rank-sum test. Rank all 16 values together, with rank 1 for the smallest. Give both rank sums, then z and the two-tailed p from the normal approximation, without a continuity correction. Show the ranks and the Excel formulas.</pre>
+<div class="row"><button id="copy">Copy the prompt</button></div><p id="copied" role="status"></p></div>
+
+<h3>Excel practice file</h3>
+<p>Work on the Practice sheet first. Then look at the Answers sheet. </p>
+<div class="row"><a class="btn alt" href="../files/livestat-nonparametric.xlsx" download>Download the Excel file</a></div>
+</div></section>
+<!-- /practice -->
+</main>
+<script src="../chapters.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id),R=Math.random;
+const nrm=()=>Math.sqrt(-2*Math.log(1-R()))*Math.cos(2*Math.PI*R());
+const sum=a=>a.reduce((s,v)=>s+v,0),mean=a=>sum(a)/a.length,sd=a=>{const m=mean(a);return Math.sqrt(sum(a.map(v=>(v-m)**2))/(a.length-1))};
+const num=(v,d=0)=>(Object.is(v,-0)?0:v).toLocaleString('en',{minimumFractionDigits:d,maximumFractionDigits:d}).replace('-','−');
+const say=(id,t)=>{$(id).textContent=t};
+const steps=(a,b,s)=>{const r=[];for(let i=0;a+i*s<=b+1e-9;i++)r.push(+(a+i*s).toFixed(6));return r};
+// Draws one chart. x and y are [low, high]; bars {a,b,h,y0,c,o}; lines {p:[[x,y]],c,w,dash,fill,o}; dots {x,y,c,r,o}; v = upright marker lines {x,t,c,dash}; notes {x,y,t,c,anchor}.
+function plot(id,o){
+ const s=$(id),H=o.H||300,W=s.clientWidth||700,L=o.yt?52:16,T=o.v&&o.v.some(m=>m.t)||o.yl?34:16,B=H-(o.xl?46:26),RR=18,[x0,x1]=o.x,[y0,y1]=o.y;
+ s.style.height=H+'px';s.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ const X=v=>L+(v-x0)/(x1-x0)*(W-L-RR),Y=v=>B-(v-y0)/(y1-y0)*(B-T),cl=v=>Math.max(y0,Math.min(y1,v)),col=c=>`var(--${c||'bar'})`;let g='';
+ (o.yt||[]).forEach(t=>g+=`<line x1="${L}" x2="${W-RR}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--line)"/><text x="${L-8}" y="${Y(t)+5}" text-anchor="end">${(o.yf||(v=>num(v)))(t)}</text>`);
+ if(o.yl)g+=`<text x="4" y="16">${o.yl}</text>`;
+ (o.lines||[]).filter(l=>l.fill).forEach(l=>g+=`<path d="M${l.p.map(([a,b])=>X(a).toFixed(1)+' '+Y(cl(b)).toFixed(1)).join('L')}L${X(l.p.at(-1)[0])} ${Y(y0)}L${X(l.p[0][0])} ${Y(y0)}Z" fill="${col(l.c)}" fill-opacity="${l.o??.25}"/>`);
+ (o.bars||[]).forEach(b=>{if(b.h){const w=X(b.b)-X(b.a),h=Math.abs(Y(y0+(b.y0||0)+b.h)-Y(y0+(b.y0||0)));g+=`<rect x="${X(b.a)+(w>6?1:0)}" y="${Y(y0+(b.y0||0)+b.h)}" width="${Math.max(.6,w-(w>6?2:.3))}" height="${h}" fill="${col(b.c)}" fill-opacity="${b.o??1}"/>`+(b.t?`<text x="${(X(b.a)+X(b.b))/2}" y="${Y(y0+(b.y0||0)+b.h)-6}" text-anchor="middle">${b.t}</text>`:'')}});
+ (o.lines||[]).filter(l=>!l.fill).forEach(l=>g+=`<path d="M${l.p.map(([a,b])=>X(a).toFixed(1)+' '+Y(cl(b)).toFixed(1)).join('L')}" fill="none" stroke="${col(l.c)}" stroke-width="${l.w||2.5}" stroke-linejoin="round" ${l.dash?'stroke-dasharray="6 5"':''}/>`);
+ (o.dots||[]).forEach(d=>g+=`<circle cx="${X(d.x)}" cy="${Y(d.y)}" r="${d.r||5}" fill="${col(d.c)}" fill-opacity="${d.o??1}"/>`);
+ g+=`<line x1="${L}" x2="${W-RR}" y1="${B}" y2="${B}" stroke="var(--ink)" stroke-width="1.5"/>`;
+ (o.xt||[]).forEach(t=>g+=`<text x="${X(Array.isArray(t)?t[0]:t)}" y="${B+19}" text-anchor="middle">${Array.isArray(t)?t[1]:(o.xf||(v=>num(v)))(t)}</text>`);
+ if(o.xl)g+=`<text x="${(L+W-RR)/2}" y="${H-6}" text-anchor="middle">${o.xl}</text>`;
+ (o.v||[]).forEach(m=>{const p=X(m.x),a=p>W-130?'end':p<90?'start':'middle';g+=`<line x1="${p}" x2="${p}" y1="${T-4}" y2="${B}" stroke="${col(m.c||'red')}" stroke-width="2.5" ${m.dash===false?'':'stroke-dasharray="6 4"'}/>`+(m.t?`<text x="${p}" y="${m.ty||T-12}" text-anchor="${a}" style="font-weight:700;fill:${col(m.c||'red')}">${m.t}</text>`:'')});
+ (o.notes||[]).forEach(n=>g+=`<text x="${X(n.x)}" y="${Y(n.y)}" text-anchor="${n.anchor||'middle'}" style="font-weight:600;fill:${col(n.c||'ink')}">${n.t}</text>`);
+ s.innerHTML=g;s.setAttribute('aria-label',o.label||'Chart');
+}
+// Two-tailed 5% limits: t with 14 degrees of freedom, and a rank sum of 49 or less (or 87 or more) for groups of eight.
+let last=null,k=0,ta=0,ra=0;
+function run(){
+ const d=+$('d').value,x=+$('s').value,one=()=>100+12*nrm()+(x&&R()<.15?40+80*Math.abs(nrm()):0),a=Array.from({length:8},one),b=Array.from({length:8},()=>one()+d);
+ const t=(mean(b)-mean(a))/Math.sqrt((sd(a)**2+sd(b)**2)/8),o=[...a.map(v=>[v,0]),...b.map(v=>[v,1])].sort((p,q)=>p[0]-q[0]);let W=0;o.forEach((p,i)=>{if(!p[1])W+=i+1});
+ const T=Math.abs(t)>2.1448,K=W<=49||W>=87;last={a,b,W,t,T,K};k++;ta+=T;ra+=K;
+}
+function render(){
+ const d=+$('d').value;say('do',d+' minutes');const cl=v=>Math.max(2,Math.min(228,v));
+ plot('plot',{H:190,x:[0,230],y:[-.6,1.6],xt:steps(0,200,50),xl:'Minutes',dots:last?[...last.a.map(v=>({x:cl(v),y:1,r:6})),...last.b.map(v=>({x:cl(v),y:0,r:6,c:'gold'}))]:[],notes:[{x:2,y:1.35,t:'Chatbot A',anchor:'start'},{x:2,y:.35,t:'Chatbot B',anchor:'start'}],label:last?'Latest study':'No study yet'});
+ say('n1',num(k));say('n2',k>1?num(ta/k*100,1)+'%':'–');say('n3',k>1?num(ra/k*100,1)+'%':'–');
+ const y=v=>v?'finds a difference':'finds nothing';
+ say('msg',!k?'Run one study first.':k<1000?`The t test ${y(last.T)} (t = ${num(last.t,2)}). The rank test ${y(last.K)} (rank sum for A = ${last.W}, where 68 is expected by chance).`
+ :!d?`The chatbots are equal, so these are false alarms: ${num(ta/k*100,1)}% for the t test and ${num(ra/k*100,1)}% for the rank test. Both should stay near 5% or below.`
+ :$('s').value==='0'?`With bell-shaped data, the two tests are close: ${num(ta/k*100,1)}% and ${num(ra/k*100,1)}%. The t test is usually a little better.`
+ :`With a few very long times, the t test notices the difference ${num(ta/k*100,1)}% of the time, and the rank test ${num(ra/k*100,1)}% of the time.`);
+}
+const draw=n=>{for(let i=0;i<n;i++)run();render()},reset=()=>{last=null;k=ta=ra=0;render()};
+$('one').onclick=()=>draw(1);$('many').onclick=()=>draw(1000);$('clr').onclick=reset;$('d').oninput=reset;$('s').onchange=reset;addEventListener('resize',render);render();
+}
+</script>
+<script src="../site.js"></script>
+</body></html>

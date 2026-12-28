@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Comparing two groups | LiveStat</title>
+<meta name="claude:search" content="An interactive page on comparing two groups from an introductory statistics book. Readers see a brief chapter summary, then try the idea in a live simulation. Navy and gold textbook style.">
+<meta name="description" content="Chapter 12 in brief, with a live simulation. Means, matched pairs, proportions, variances.">
+<meta name="author" content="Dr. Surender Kumar">
+<link rel="canonical" href="https://learnwithdrkumar.github.io/livestat/two-groups/">
+<meta property="og:title" content="Comparing two groups | LiveStat">
+<meta property="og:description" content="Chapter 12 in brief, with a live simulation. Means, matched pairs, proportions, variances.">
+<meta property="og:image" content="https://learnwithdrkumar.github.io/livestat/assets/cover-art.jpg">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;700&family=Source+Sans+3:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="../site.css">
+</head><body data-root="../" data-page="two-groups">
+<main>
+<section class="band"><div class="in narrow"><div class="corner"><p>Two groups always differ. Ask if chance could do it alone.</p><img src="../assets/chapter-two-groups.png" width="232" height="230" alt="Dr. Kumar comparing two apples"></div>
+<p id="place" style="font-weight:600;margin-bottom:6px"></p><h1 id="name">Comparing two groups</h1>
+<p>A small idea sat on a list at Microsoft for more than six months. When someone finally tested it, it was worth over $100 million a year. The test was simple: two versions, two random groups. <b>When two groups differ, how do you know that the difference is real?</b></p>
+<h2 style="margin-top:1.3em">The chapter in brief</h2>
+<ul class="brief">
+<li>For two separate groups, compare the difference with <b>its own standard error</b>.</li>
+<li>For the same people measured twice, use <b>matched pairs</b> and test the differences.</li>
+<li><b>Welch’s t test</b> compares two means and doesn’t need equal spreads. The <b>F ratio</b> compares two spreads.</li>
+<li>Give a <b>confidence interval</b> for the difference. It tells you how large the gain may be.</li>
+<li>Choose the size of the test first, and <b>don’t stop early</b>.</li>
+</ul>
+<p style="margin:0">The full explanation, the worked example and the exercises will be in the book, which is coming soon.</p>
+</div></section>
+
+<section class="band soft" id="simulation"><div class="in narrow">
+<h2>Try it: shuffle the labels</h2>
+<p>In this invented test, 5.0% of the visitors to page A bought a ticket, and 6.5% of the visitors to page B. Suppose that the page makes no difference. Then we can mix up the labels, share the visitors out again at random, and see how big a gap chance makes alone.</p>
+<p><b>Predict first.</b> In 1,000 shuffles, how many gaps will be as big as the real gap of 1.5 points?</p>
+<div class="panel">
+<div class="ctl"><label for="n">Visitors to each page</label><select id="n"><option value="400">400</option><option value="2400" selected>2,400</option><option value="12000">12,000</option></select></div>
+<p id="data"></p>
+<div class="row"><button id="one">Shuffle once</button><button id="many">Shuffle 1,000 times</button><button class="alt" id="clr">Start again</button></div>
+<p class="lab">Gap between the two pages after each shuffle (percentage points)</p><svg id="plot" role="img" aria-label="Gaps after shuffling"></svg>
+<div class="nums"><div><b id="n1">0</b>shuffles</div><div><b id="n2">–</b>gaps of 1.5 or more, either way</div><div><b id="n3">–</b>share of all shuffles</div></div>
+<p id="msg" aria-live="polite"></p>
+</div>
+<p style="margin:18px 0 0"><b>Teachers:</b> you are welcome to use this simulation in your class, free of charge.</p>
+</div></section>
+<!-- practice -->
+<section class="band" id="practice"><div class="in narrow">
+<h2>Practise with AI and Excel</h2>
+<p>This is the prompt from the book. Copy it into any AI assistant. Then do the same work in Excel and compare the answers. AI can make mistakes, so don’t skip the second step.</p>
+<div class="prompt"><p class="lab" id="pl">LiveStat prompt</p><pre id="prompt" tabindex="0" aria-labelledby="pl">Order values in dollars. Page A: 48, 55, 62, 41, 70, 58, 66, 52, 45, 63, 57, 49.
+Page B: 54, 68, 72, 59, 75, 61, 80, 57, 66, 70, 64, 51.
+These are two separate groups of customers. Do a two-tailed Welch t test. Give both means, the difference B − A, t, the degrees of freedom and p in a table, with the Excel formula for p.</pre>
+<div class="row"><button id="copy">Copy the prompt</button></div><p id="copied" role="status"></p></div>
+
+<h3>Excel practice file</h3>
+<p>Work on the Practice sheet first. Then look at the Answers sheet. </p>
+<div class="row"><a class="btn alt" href="../files/livestat-two-groups.xlsx" download>Download the Excel file</a></div>
+</div></section>
+<!-- /practice -->
+</main>
+<script src="../chapters.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id),R=Math.random;
+const nrm=()=>Math.sqrt(-2*Math.log(1-R()))*Math.cos(2*Math.PI*R());
+const sum=a=>a.reduce((s,v)=>s+v,0),mean=a=>sum(a)/a.length,sd=a=>{const m=mean(a);return Math.sqrt(sum(a.map(v=>(v-m)**2))/(a.length-1))};
+const num=(v,d=0)=>(Object.is(v,-0)?0:v).toLocaleString('en',{minimumFractionDigits:d,maximumFractionDigits:d}).replace('-','−');
+const say=(id,t)=>{$(id).textContent=t};
+const steps=(a,b,s)=>{const r=[];for(let i=0;a+i*s<=b+1e-9;i++)r.push(+(a+i*s).toFixed(6));return r};
+// Draws one chart. x and y are [low, high]; bars {a,b,h,y0,c,o}; lines {p:[[x,y]],c,w,dash,fill,o}; dots {x,y,c,r,o}; v = upright marker lines {x,t,c,dash}; notes {x,y,t,c,anchor}.
+function plot(id,o){
+ const s=$(id),H=o.H||300,W=s.clientWidth||700,L=o.yt?52:16,T=o.v&&o.v.some(m=>m.t)||o.yl?34:16,B=H-(o.xl?46:26),RR=18,[x0,x1]=o.x,[y0,y1]=o.y;
+ s.style.height=H+'px';s.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ const X=v=>L+(v-x0)/(x1-x0)*(W-L-RR),Y=v=>B-(v-y0)/(y1-y0)*(B-T),cl=v=>Math.max(y0,Math.min(y1,v)),col=c=>`var(--${c||'bar'})`;let g='';
+ (o.yt||[]).forEach(t=>g+=`<line x1="${L}" x2="${W-RR}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--line)"/><text x="${L-8}" y="${Y(t)+5}" text-anchor="end">${(o.yf||(v=>num(v)))(t)}</text>`);
+ if(o.yl)g+=`<text x="4" y="16">${o.yl}</text>`;
+ (o.lines||[]).filter(l=>l.fill).forEach(l=>g+=`<path d="M${l.p.map(([a,b])=>X(a).toFixed(1)+' '+Y(cl(b)).toFixed(1)).join('L')}L${X(l.p.at(-1)[0])} ${Y(y0)}L${X(l.p[0][0])} ${Y(y0)}Z" fill="${col(l.c)}" fill-opacity="${l.o??.25}"/>`);
+ (o.bars||[]).forEach(b=>{if(b.h){const w=X(b.b)-X(b.a),h=Math.abs(Y(y0+(b.y0||0)+b.h)-Y(y0+(b.y0||0)));g+=`<rect x="${X(b.a)+(w>6?1:0)}" y="${Y(y0+(b.y0||0)+b.h)}" width="${Math.max(.6,w-(w>6?2:.3))}" height="${h}" fill="${col(b.c)}" fill-opacity="${b.o??1}"/>`+(b.t?`<text x="${(X(b.a)+X(b.b))/2}" y="${Y(y0+(b.y0||0)+b.h)-6}" text-anchor="middle">${b.t}</text>`:'')}});
+ (o.lines||[]).filter(l=>!l.fill).forEach(l=>g+=`<path d="M${l.p.map(([a,b])=>X(a).toFixed(1)+' '+Y(cl(b)).toFixed(1)).join('L')}" fill="none" stroke="${col(l.c)}" stroke-width="${l.w||2.5}" stroke-linejoin="round" ${l.dash?'stroke-dasharray="6 5"':''}/>`);
+ (o.dots||[]).forEach(d=>g+=`<circle cx="${X(d.x)}" cy="${Y(d.y)}" r="${d.r||5}" fill="${col(d.c)}" fill-opacity="${d.o??1}"/>`);
+ g+=`<line x1="${L}" x2="${W-RR}" y1="${B}" y2="${B}" stroke="var(--ink)" stroke-width="1.5"/>`;
+ (o.xt||[]).forEach(t=>g+=`<text x="${X(Array.isArray(t)?t[0]:t)}" y="${B+19}" text-anchor="middle">${Array.isArray(t)?t[1]:(o.xf||(v=>num(v)))(t)}</text>`);
+ if(o.xl)g+=`<text x="${(L+W-RR)/2}" y="${H-6}" text-anchor="middle">${o.xl}</text>`;
+ (o.v||[]).forEach(m=>{const p=X(m.x),a=p>W-130?'end':p<90?'start':'middle';g+=`<line x1="${p}" x2="${p}" y1="${T-4}" y2="${B}" stroke="${col(m.c||'red')}" stroke-width="2.5" ${m.dash===false?'':'stroke-dasharray="6 4"'}/>`+(m.t?`<text x="${p}" y="${m.ty||T-12}" text-anchor="${a}" style="font-weight:700;fill:${col(m.c||'red')}">${m.t}</text>`:'')});
+ (o.notes||[]).forEach(n=>g+=`<text x="${X(n.x)}" y="${Y(n.y)}" text-anchor="${n.anchor||'middle'}" style="font-weight:600;fill:${col(n.c||'ink')}">${n.t}</text>`);
+ s.innerHTML=g;s.setAttribute('aria-label',o.label||'Chart');
+}
+let g=[];
+const set=()=>{const n=+$('n').value;return{n,a:Math.round(.05*n),b:Math.round(.065*n)}};
+function shuffle(){const {n,a,b}=set(),t=a+b;let left=2*n,A=n,x=0;for(let i=0;i<t;i++){if(R()*left<A){x++;A--}left--}return (t-2*x)/n*100}
+function render(){
+ const {n,a,b}=set(),k=g.length,w=n===400?.5:n===2400?.25:.1,far=v=>Math.abs(v)>=1.5-1e-9;
+ $('data').textContent=`Page A: ${num(a)} buyers from ${num(n)} visitors. Page B: ${num(b)} buyers from ${num(n)} visitors.`;
+ const r={},c={};g.forEach(v=>{const j=Math.round(v/w),o=far(v)?r:c;o[j]=(o[j]||0)+1});
+ const bars=[];let mx=5;new Set([...Object.keys(r),...Object.keys(c)]).forEach(j=>{const x=r[j]||0,y=c[j]||0,A=(j-.5)*w;if(y)bars.push({a:A,b:A+w,h:y});if(x)bars.push({a:A,b:A+w,h:x+y,y0:y,c:'red'});mx=Math.max(mx,x+y)});
+ plot('plot',{H:270,x:[-6,6],y:[0,mx*1.12],xt:steps(-6,6,2),xl:'Page B minus page A',bars:bars.filter(q=>q.a>=-6&&q.b<=6),v:[{x:1.5,c:'good'},{x:-1.5,c:'good'}],notes:[{x:1.65,y:mx*1.05,t:'the real gap, 1.5',c:'good',anchor:'start'}],label:`${k} shuffles, ${g.filter(far).length} as far from zero as 1.5 points`});
+ const f=g.filter(far).length,p=f/k;say('n1',num(k));say('n2',k?num(f):'–');say('n3',k?num(p*100,1)+'%':'–');
+ say('msg',!k?'Shuffle once first. Is the gap exactly zero?':k<1000?`This shuffle gave a gap of ${num(g.at(-1),2)} points, and the page had nothing to do with it.`
+ :`Chance alone made a gap this big in ${num(p*100,1)}% of the shuffles. This is very close to the p-value. ${p>.1?'It happens often, so this test proves little.':p>.005?'It is rare, so the new page is probably better.':'It almost never happens, so the difference is almost certainly real.'}`);
+}
+const draw=k=>{for(let i=0;i<k;i++)g.push(shuffle());if(g.length>10000)g=g.slice(-10000);render()},reset=()=>{g=[];render()};
+$('one').onclick=()=>draw(1);$('many').onclick=()=>draw(1000);$('clr').onclick=reset;$('n').onchange=reset;addEventListener('resize',render);render();
+}
+</script>
+<script src="../site.js"></script>
+</body></html>

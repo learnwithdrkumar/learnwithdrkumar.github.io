@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Summary measures | LiveStat</title>
+<meta name="claude:search" content="An interactive page on summary measures from an introductory statistics book. Readers see a brief chapter summary, then try the idea in a live simulation. Navy and gold textbook style.">
+<meta name="description" content="Chapter 3 in brief, with a live simulation. Mean, median, quartiles, standard deviation, coefficient of variation, shape, box plots.">
+<meta name="author" content="Dr. Surender Kumar">
+<link rel="canonical" href="https://learnwithdrkumar.github.io/livestat/summary/">
+<meta property="og:title" content="Summary measures | LiveStat">
+<meta property="og:description" content="Chapter 3 in brief, with a live simulation. Mean, median, quartiles, standard deviation, coefficient of variation, shape, box plots.">
+<meta property="og:image" content="https://learnwithdrkumar.github.io/livestat/assets/cover-art.jpg">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;700&family=Source+Sans+3:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="../site.css">
+</head><body data-root="../" data-page="summary">
+<main>
+<section class="band"><div class="in narrow"><div class="corner"><p>One number is never the whole story.</p><img src="../assets/chapter-summary.png" width="235" height="236" alt="Dr. Kumar showing a width with both hands"></div>
+<p id="place" style="font-weight:600;margin-bottom:6px"></p><h1 id="name">Summary measures</h1>
+<p>Two chatbots both reply in 10 seconds on average. One is steady. The other is usually faster, but sometimes very slow. <b>If you may keep only two or three numbers from a whole set of data, which ones should you keep?</b></p>
+<h2 style="margin-top:1.3em">The chapter in brief</h2>
+<ul class="brief">
+<li>The <b>mean</b> shares the total equally. The <b>median</b> is the middle value.</li>
+<li>One extreme value can pull the mean a long way. The median hardly moves, so it is called <b>resistant</b>.</li>
+<li>The <b>standard deviation</b> is a typical distance from the mean. The <b>interquartile range</b> is the width of the middle half.</li>
+<li><b>Percentiles</b> and <b>z-scores</b> say where one value stands among the rest.</li>
+<li>A <b>box plot</b> shows centre, spread, shape and possible outliers in one picture.</li>
+<li>To compare sets of data for consistency when their means or units differ, use the <b>coefficient of variation</b>: the standard deviation as a percentage of the mean. The smaller one is the more consistent.</li>
+</ul>
+<p style="margin:0">The full explanation, the worked example and the exercises will be in the book, which is coming soon.</p>
+</div></section>
+
+<section class="band soft" id="simulation"><div class="in narrow">
+<h2>Try it: move one value</h2>
+<p>These are 12 reply times, in seconds, from one invented chatbot. Eleven of them never change. You control only the slowest reply.</p>
+<p><b>Predict first.</b> If the slowest reply gets much slower, which will change more, the mean or the median?</p>
+<div class="panel">
+<div class="ctl"><label for="v">Slowest reply <output id="vo"></output></label><input type="range" id="v" min="16" max="120" step="1" value="16"></div>
+<p class="lab">All 12 replies</p><svg id="plot" role="img" aria-label="Dot plot"></svg>
+<div class="key"><span style="--k:var(--red)">Mean</span><span style="--k:var(--good)">Median</span><span style="--k:var(--gold)">The slowest reply</span></div>
+<div class="nums"><div><b id="nM"></b>mean</div><div><b id="nD"></b>median</div><div><b id="nS"></b>standard deviation</div><div><b id="nI"></b>interquartile range</div></div>
+<p id="msg" aria-live="polite"></p>
+</div>
+<p style="margin:18px 0 0"><b>Teachers:</b> you are welcome to use this simulation in your class, free of charge.</p>
+</div></section>
+<!-- practice -->
+<section class="band" id="practice"><div class="in narrow">
+<h2>Practise with AI and Excel</h2>
+<p>This is the prompt from the book. Copy it into any AI assistant. Then do the same work in Excel and compare the answers. AI can make mistakes, so don’t skip the second step.</p>
+<div class="prompt"><p class="lab" id="pl">LiveStat prompt</p><pre id="prompt" tabindex="0" aria-labelledby="pl">Chatbot A: 8, 9, 9, 10, 10, 10, 10, 10, 11, 11, 11, 11.
+Chatbot B: 4, 5, 5, 6, 6, 7, 7, 8, 9, 11, 16, 36.
+For each chatbot, find the mean, median, sample standard deviation (n − 1), first and third quartiles (inclusive method, as in Excel’s QUARTILE.INC) and 90th percentile (inclusive). Show them in one table, in this order, to two decimal places. Add the Excel formula for each.</pre>
+<div class="row"><button id="copy">Copy the prompt</button></div><p id="copied" role="status"></p></div>
+
+<h3>Excel practice file</h3>
+<p>Work on the Practice sheet first. Then look at the Answers sheet. The Consistency sheet is for Section 3.6, the coefficient of variation, and it has its own answers sheet.</p>
+<div class="row"><a class="btn alt" href="../files/livestat-summary.xlsx" download>Download the Excel file</a></div>
+</div></section>
+<!-- /practice -->
+</main>
+<script src="../chapters.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id),R=Math.random;
+const nrm=()=>Math.sqrt(-2*Math.log(1-R()))*Math.cos(2*Math.PI*R());
+const sum=a=>a.reduce((s,v)=>s+v,0),mean=a=>sum(a)/a.length,sd=a=>{const m=mean(a);return Math.sqrt(sum(a.map(v=>(v-m)**2))/(a.length-1))};
+const num=(v,d=0)=>(Object.is(v,-0)?0:v).toLocaleString('en',{minimumFractionDigits:d,maximumFractionDigits:d}).replace('-','−');
+const say=(id,t)=>{$(id).textContent=t};
+const steps=(a,b,s)=>{const r=[];for(let i=0;a+i*s<=b+1e-9;i++)r.push(+(a+i*s).toFixed(6));return r};
+// Draws one chart. x and y are [low, high]; bars {a,b,h,y0,c,o}; lines {p:[[x,y]],c,w,dash,fill,o}; dots {x,y,c,r,o}; v = upright marker lines {x,t,c,dash}; notes {x,y,t,c,anchor}.
+function plot(id,o){
+ const s=$(id),H=o.H||300,W=s.clientWidth||700,L=o.yt?52:16,T=o.v&&o.v.some(m=>m.t)||o.yl?34:16,B=H-(o.xl?46:26),RR=18,[x0,x1]=o.x,[y0,y1]=o.y;
+ s.style.height=H+'px';s.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ const X=v=>L+(v-x0)/(x1-x0)*(W-L-RR),Y=v=>B-(v-y0)/(y1-y0)*(B-T),cl=v=>Math.max(y0,Math.min(y1,v)),col=c=>`var(--${c||'bar'})`;let g='';
+ (o.yt||[]).forEach(t=>g+=`<line x1="${L}" x2="${W-RR}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--line)"/><text x="${L-8}" y="${Y(t)+5}" text-anchor="end">${(o.yf||(v=>num(v)))(t)}</text>`);
+ if(o.yl)g+=`<text x="4" y="16">${o.yl}</text>`;
+ (o.lines||[]).filter(l=>l.fill).forEach(l=>g+=`<path d="M${l.p.map(([a,b])=>X(a).toFixed(1)+' '+Y(cl(b)).toFixed(1)).join('L')}L${X(l.p.at(-1)[0])} ${Y(y0)}L${X(l.p[0][0])} ${Y(y0)}Z" fill="${col(l.c)}" fill-opacity="${l.o??.25}"/>`);
+ (o.bars||[]).forEach(b=>{if(b.h){const w=X(b.b)-X(b.a),h=Math.abs(Y(y0+(b.y0||0)+b.h)-Y(y0+(b.y0||0)));g+=`<rect x="${X(b.a)+(w>6?1:0)}" y="${Y(y0+(b.y0||0)+b.h)}" width="${Math.max(.6,w-(w>6?2:.3))}" height="${h}" fill="${col(b.c)}" fill-opacity="${b.o??1}"/>`+(b.t?`<text x="${(X(b.a)+X(b.b))/2}" y="${Y(y0+(b.y0||0)+b.h)-6}" text-anchor="middle">${b.t}</text>`:'')}});
+ (o.lines||[]).filter(l=>!l.fill).forEach(l=>g+=`<path d="M${l.p.map(([a,b])=>X(a).toFixed(1)+' '+Y(cl(b)).toFixed(1)).join('L')}" fill="none" stroke="${col(l.c)}" stroke-width="${l.w||2.5}" stroke-linejoin="round" ${l.dash?'stroke-dasharray="6 5"':''}/>`);
+ (o.dots||[]).forEach(d=>g+=`<circle cx="${X(d.x)}" cy="${Y(d.y)}" r="${d.r||5}" fill="${col(d.c)}" fill-opacity="${d.o??1}"/>`);
+ g+=`<line x1="${L}" x2="${W-RR}" y1="${B}" y2="${B}" stroke="var(--ink)" stroke-width="1.5"/>`;
+ (o.xt||[]).forEach(t=>g+=`<text x="${X(Array.isArray(t)?t[0]:t)}" y="${B+19}" text-anchor="middle">${Array.isArray(t)?t[1]:(o.xf||(v=>num(v)))(t)}</text>`);
+ if(o.xl)g+=`<text x="${(L+W-RR)/2}" y="${H-6}" text-anchor="middle">${o.xl}</text>`;
+ (o.v||[]).forEach(m=>{const p=X(m.x),a=p>W-130?'end':p<90?'start':'middle';g+=`<line x1="${p}" x2="${p}" y1="${T-4}" y2="${B}" stroke="${col(m.c||'red')}" stroke-width="2.5" ${m.dash===false?'':'stroke-dasharray="6 4"'}/>`+(m.t?`<text x="${p}" y="${m.ty||T-12}" text-anchor="${a}" style="font-weight:700;fill:${col(m.c||'red')}">${m.t}</text>`:'')});
+ (o.notes||[]).forEach(n=>g+=`<text x="${X(n.x)}" y="${Y(n.y)}" text-anchor="${n.anchor||'middle'}" style="font-weight:600;fill:${col(n.c||'ink')}">${n.t}</text>`);
+ s.innerHTML=g;s.setAttribute('aria-label',o.label||'Chart');
+}
+const F=[4,5,5,6,6,7,7,8,9,11,16];
+const qt=(a,p)=>{const k=p*(a.length-1),i=Math.floor(k);return a[i]+(k-i)*((a[i+1]??a[i])-a[i])};
+function render(){
+ const x=+$('v').value,d=[...F,x],m=mean(d),md=qt(d,.5),below=d.filter(v=>v<m).length,c={};
+ say('vo',x+' seconds');say('nM',num(m,1)+' s');say('nD',num(md,1)+' s');say('nS',num(sd(d),1)+' s');say('nI',num(qt(d,.75)-qt(d,.25),2)+' s');
+ plot('plot',{H:250,x:[0,125],y:[0,6],xt:steps(0,120,20),xl:'Reply time (seconds)',dots:d.map((v,i)=>({x:v,y:c[v]=(c[v]||0)+1-.4*(!c[v]?0:0),r:innerWidth<500?4:7,c:i===11?'gold':'bar',o:.9})),lines:[{p:[[md,0],[md,6]],c:'good',w:3}],v:[{x:m,t:'mean '+num(m,1)}],label:`Twelve reply times. Mean ${num(m,1)} and median ${num(md,1)} seconds.`});
+ say('msg',x<=20?`The slowest reply is close to the others. The mean is ${num(m,1)} and the median is 7. Now drag the slider to the right.`
+ :`${below} of the 12 replies are faster than the mean. The mean and the standard deviation follow the slow reply. The median and the interquartile range have not moved, because they depend only on the middle of the list.`);
+}
+$('v').oninput=render;addEventListener('resize',render);render();
+}
+</script>
+<script src="../site.js"></script>
+</body></html>
